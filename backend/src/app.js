@@ -18,6 +18,7 @@ import pagosStripeRouter    from './routes/pagosStripe.js'
 import preciosRouter        from './routes/precios.js'
 import perfilRouter         from './routes/perfil.js'
 import adminRouter          from './routes/admin.js'
+import favoritosRouter      from './routes/favoritos.js'
 
 dotenv.config()
 
@@ -41,6 +42,7 @@ app.use('/api/pagos-stripe',  pagosStripeRouter)
 app.use('/api/precios',       preciosRouter)
 app.use('/api/perfil',        perfilRouter)
 app.use('/api/admin',         adminRouter)
+app.use('/api/favoritos',     favoritosRouter)
 
 app.get('/', (req, res) => {
   res.json({ message: 'RentaFácil HN API funcionando ✅' })

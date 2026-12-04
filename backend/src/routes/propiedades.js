@@ -4,7 +4,7 @@ import { usuarioDelToken } from '../utils/auth.js'
 
 const router = Router()
 
-const SELECT = '*, UBICACIONES:ubicaciones(*), PROPIETARIOS:propietarios(*), IMAGENES_PROPIEDAD:imagenes_propiedad(*)'
+export const SELECT = '*, UBICACIONES:ubicaciones(*), PROPIETARIOS:propietarios(*), IMAGENES_PROPIEDAD:imagenes_propiedad(*)'
 const BUCKET = 'imagenes-propiedades'
 
 router.get('/', async (req, res) => {
