@@ -1,18 +1,26 @@
 import { Link } from 'react-router-dom'
+import BotonFavorito from './BotonFavorito'
 
-function PropiedadCard({ propiedad }) {
+function PropiedadCard({ propiedad, esFavorito = false, onCambiarFavorito }) {
   const imagenes = propiedad.IMAGENES_PROPIEDAD || []
   const portada = imagenes.find(img => img.es_portada) || imagenes[0]
   const urlImagen = portada ? portada.url_imagen : 'https://via.placeholder.com/400x250?text=Sin+imagen'
 
   return (
     <div style={styles.card}>
-      <img
-        src={urlImagen}
-        alt={propiedad.titulo}
-        style={styles.imagen}
-        onError={(e) => { e.target.src = 'https://via.placeholder.com/400x250?text=Sin+imagen' }}
-      />
+      <div style={styles.contenedorImagen}>
+        <img
+          src={urlImagen}
+          alt={propiedad.titulo}
+          style={styles.imagen}
+          onError={(e) => { e.target.src = 'https://via.placeholder.com/400x250?text=Sin+imagen' }}
+        />
+        <BotonFavorito
+          idPropiedad={propiedad.id_propiedad}
+          esFavorito={esFavorito}
+          onCambio={(valor) => onCambiarFavorito?.(propiedad.id_propiedad, valor)}
+        />
+      </div>
       <div style={styles.contenido}>
         <h3 style={styles.titulo}>{propiedad.titulo}</h3>
         <p style={styles.precio}>L. {propiedad.precio_mensual} / mes</p>
@@ -35,7 +43,11 @@ const styles = {
     display: 'flex',
     flexDirection: 'column'
   },
+  contenedorImagen: {
+    position: 'relative'
+  },
   imagen: {
+    display: 'block',
     width: '100%',
     height: '180px',
     objectFit: 'cover'

@@ -93,6 +93,7 @@ function Navbar() {
         {usuario && usuario.rol === 'inquilino' && (
           <>
             <Link to="/mis-reservas" style={styles.link}>Mis reservas</Link>
+            <Link to="/mis-favoritos" style={styles.link}>Mis favoritos</Link>
             <Link to="/perfil" style={styles.linkPerfil} title="Mi perfil">
               {avatar}
               <span>Mi perfil</span>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getPropiedad, getReservas, createReserva, getInquilinoPorAuth, cotizarEstadia } from '../services/api'
+import { getPropiedad, getReservas, createReserva, getInquilinoPorAuth, cotizarEstadia, getFavoritos } from '../services/api'
+import BotonFavorito from '../components/BotonFavorito'
 import CalendarioDisponibilidad from '../components/CalendarioDisponibilidad'
 import MapaPropiedades from '../components/MapaPropiedades'
 
@@ -35,6 +36,7 @@ function DetallePropiedad() {
 
   const [reservasPropiedad, setReservasPropiedad] = useState([])
   const [inquilinoActual, setInquilinoActual] = useState(null)
+  const [idsFavoritos, setIdsFavoritos] = useState(new Set())
 
   const [formReserva, setFormReserva] = useState({ fecha_inicio: '', fecha_fin: '' })
   const [errorReserva, setErrorReserva] = useState(null)
@@ -73,6 +75,26 @@ function DetallePropiedad() {
         .catch(() => setInquilinoActual(null))
     }
   }, [usuario])
+
+  useEffect(() => {
+    if (usuario?.rol !== 'inquilino') return
+    let cancelado = false
+    getFavoritos()
+      .then(res => { if (!cancelado) setIdsFavoritos(new Set(res.data.map(p => p.id_propiedad))) })
+      .catch(() => { if (!cancelado) setIdsFavoritos(new Set()) })
+    return () => { cancelado = true }
+  }, [usuario])
+
+  const esFavorito = usuario?.rol === 'inquilino' && idsFavoritos.has(parseInt(id))
+
+  const handleCambiarFavorito = (valor) => {
+    setIdsFavoritos(prev => {
+      const nuevos = new Set(prev)
+      if (valor) nuevos.add(parseInt(id))
+      else nuevos.delete(parseInt(id))
+      return nuevos
+    })
+  }
 
   useEffect(() => {
     setCotizacion(null)
@@ -203,7 +225,15 @@ function DetallePropiedad() {
           )}
         </div>
 
-        <h2 style={styles.titulo}>{propiedad.titulo}</h2>
+        <div style={styles.encabezadoTitulo}>
+          <h2 style={styles.titulo}>{propiedad.titulo}</h2>
+          <BotonFavorito
+            idPropiedad={propiedad.id_propiedad}
+            esFavorito={esFavorito}
+            onCambio={handleCambiarFavorito}
+            variante="detalle"
+          />
+        </div>
         <p style={styles.precio}>L. {propiedad.precio_mensual} / mes</p>
         {(propiedad.acepta_estadias_cortas === false || propiedad.estancia_minima_noches > 1) && (
           <p style={styles.reglasEstadia}>
@@ -410,6 +440,13 @@ const styles = {
     color: '#888',
     padding: '1rem',
     fontSize: '0.9rem'
+  },
+  encabezadoTitulo: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '1rem'
   },
   titulo: {
     fontSize: '1.8rem',

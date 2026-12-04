@@ -107,3 +107,10 @@ export const adminLiquidar = async (id_propietario) =>
   api.post('/admin/liquidar', { id_propietario }, { headers: await authHeaders() })
 export const adminActualizarConfig = async (datos) =>
   api.put('/admin/config', datos, { headers: await authHeaders() })
+
+// Favoritos del inquilino
+export const getFavoritos = async () => api.get('/favoritos', { headers: await authHeaders() })
+export const agregarFavorito = async (id_propiedad) =>
+  api.post('/favoritos', { id_propiedad }, { headers: await authHeaders() })
+export const quitarFavorito = async (id_propiedad) =>
+  api.delete(`/favoritos/${id_propiedad}`, { headers: await authHeaders() })
