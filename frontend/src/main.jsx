@@ -12,6 +12,7 @@ import PanelAdmin from './pages/PanelAdmin'
 import Mensajes from './pages/Mensajes'
 import ChatConversacion from './pages/ChatConversacion'
 import MisReservas from './pages/MisReservas'
+import MisFavoritos from './pages/MisFavoritos'
 import ContratoDigital from './pages/ContratoDigital'
 import MiPerfil from './pages/MiPerfil'
 import ReciboPago from './pages/ReciboPago'
@@ -49,6 +50,11 @@ createRoot(document.getElementById('root')).render(
           <Route path="/mis-reservas" element={
             <RutaProtegida rol="inquilino">
               <MisReservas />
+            </RutaProtegida>
+          } />
+          <Route path="/mis-favoritos" element={
+            <RutaProtegida rol="inquilino">
+              <MisFavoritos />
             </RutaProtegida>
           } />
           <Route path="/perfil" element={

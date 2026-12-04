@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getPropiedades } from '../services/api'
+import { getPropiedades, getFavoritos } from '../services/api'
+import { useAuth } from '../context/AuthContext'
 import PropiedadCard from '../components/PropiedadCard'
 import MapaPropiedades from '../components/MapaPropiedades'
 
 function Propiedades() {
+  const { usuario } = useAuth()
   const [propiedades, setPropiedades] = useState([])
+  const [favoritos, setFavoritos] = useState(new Set())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [vista, setVista] = useState('lista') // 'lista' | 'mapa'
@@ -26,6 +29,24 @@ function Propiedades() {
         setLoading(false)
       })
   }, [])
+
+  useEffect(() => {
+    if (usuario?.rol !== 'inquilino') return
+    let cancelado = false
+    getFavoritos()
+      .then(res => { if (!cancelado) setFavoritos(new Set(res.data.map(p => p.id_propiedad))) })
+      .catch(() => { if (!cancelado) setFavoritos(new Set()) })
+    return () => { cancelado = true }
+  }, [usuario])
+
+  const handleCambiarFavorito = (idPropiedad, esFavorito) => {
+    setFavoritos(prev => {
+      const nuevos = new Set(prev)
+      if (esFavorito) nuevos.add(idPropiedad)
+      else nuevos.delete(idPropiedad)
+      return nuevos
+    })
+  }
 
   const departamentosDisponibles = useMemo(() => {
     const unicos = new Set(
@@ -158,7 +179,12 @@ function Propiedades() {
       ) : vista === 'lista' ? (
         <div style={styles.grid}>
           {propiedadesFiltradas.map(p => (
-            <PropiedadCard key={p.id_propiedad} propiedad={p} />
+            <PropiedadCard
+              key={p.id_propiedad}
+              propiedad={p}
+              esFavorito={usuario?.rol === 'inquilino' && favoritos.has(p.id_propiedad)}
+              onCambiarFavorito={handleCambiarFavorito}
+            />
           ))}
         </div>
       ) : (
