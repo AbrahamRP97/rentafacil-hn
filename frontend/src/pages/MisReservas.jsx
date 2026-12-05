@@ -37,10 +37,10 @@ function MisReservas() {
 
   const cargarDatos = () => {
     Promise.all([getReservas(), getContratos(), getPagos()])
-      .then(([r, c, p]) => {
-        setReservas(r.data)
-        setContratos(c.data)
-        setPagos(p.data)
+      .then(([resReservas, resContratos, resPagos]) => {
+        setReservas(resReservas.data)
+        setContratos(resContratos.data)
+        setPagos(resPagos.data)
         setLoading(false)
       })
       .catch(() => setLoading(false))
@@ -91,15 +91,15 @@ function MisReservas() {
     )
   }
 
-  const misReservas = reservas.filter(r => r.id_inquilino === inquilinoActual.id_inquilino)
+  const misReservas = reservas.filter(reserva => reserva.id_inquilino === inquilinoActual.id_inquilino)
 
-  const reservasConDetalle = misReservas.map(r => {
-    const contrato = contratos.find(c => c.id_reserva === r.id_reserva)
-    const pagosDelContrato = contrato ? pagos.filter(p => p.id_contrato === contrato.id_contrato) : []
+  const reservasConDetalle = misReservas.map(reserva => {
+    const contrato = contratos.find(contratoCandidato => contratoCandidato.id_reserva === reserva.id_reserva)
+    const pagosDelContrato = contrato ? pagos.filter(pago => pago.id_contrato === contrato.id_contrato) : []
     const totalPagado = pagosDelContrato
-      .filter(p => p.estado === 'completado')
-      .reduce((suma, p) => suma + parseFloat(p.monto), 0)
-    return { ...r, contrato, pagosDelContrato, totalPagado }
+      .filter(pago => pago.estado === 'completado')
+      .reduce((suma, pago) => suma + parseFloat(pago.monto), 0)
+    return { ...reserva, contrato, pagosDelContrato, totalPagado }
   })
 
   const handleChangePago = (id_contrato, campo, valor) => {
@@ -115,15 +115,15 @@ function MisReservas() {
 
   const handleRegistrarPago = async (reserva) => {
     const id_contrato = reserva.contrato.id_contrato
-    const datos = formPago[id_contrato] || {}
+    const datosPago = formPago[id_contrato] || {}
 
-    if (!datos.monto || !datos.metodo_pago) {
+    if (!datosPago.monto || !datosPago.metodo_pago) {
       setError('Completa el monto y el método de pago')
       return
     }
 
-    const totalAEntregar = parseFloat(datos.monto) + calcularCargo(datos.monto, pctInquilino)
-    if (datos.metodo_pago === 'efectivo' && totalAEntregar > LIMITE_EFECTIVO) {
+    const totalAEntregar = parseFloat(datosPago.monto) + calcularCargo(datosPago.monto, pctInquilino)
+    if (datosPago.metodo_pago === 'efectivo' && totalAEntregar > LIMITE_EFECTIVO) {
       setError('El pago en efectivo no puede superar L. 10,000.00 en total (incluye el cargo de servicio). Para montos mayores usa transferencia o tarjeta.')
       return
     }
@@ -132,19 +132,19 @@ function MisReservas() {
     setProcesando(id_contrato)
 
     try {
-      if (datos.metodo_pago === 'tarjeta') {
+      if (datosPago.metodo_pago === 'tarjeta') {
         const res = await crearSesionPago({
           id_contrato,
-          monto: parseFloat(datos.monto),
+          monto: parseFloat(datosPago.monto),
           titulo_propiedad: reserva.PROPIEDADES?.titulo
         })
         window.location.href = res.data.url
         return
       }
 
-      let referencia = datos.referencia || null
+      let referencia = datosPago.referencia || null
 
-      if (datos.metodo_pago === 'transferencia') {
+      if (datosPago.metodo_pago === 'transferencia') {
         const archivo = archivoComprobante[id_contrato]
         if (!archivo) {
           setError('Adjunta una captura de la transferencia antes de continuar')
@@ -160,24 +160,24 @@ function MisReservas() {
 
       await registrarPago({
         id_contrato,
-        monto: parseFloat(datos.monto),
-        metodo_pago: datos.metodo_pago,
+        monto: parseFloat(datosPago.monto),
+        metodo_pago: datosPago.metodo_pago,
         referencia
       })
 
-      if (datos.metodo_pago === 'efectivo') {
+      if (datosPago.metodo_pago === 'efectivo') {
         await enviarMensaje({
           id_propiedad: reserva.id_propiedad,
           id_propietario: reserva.PROPIEDADES?.id_propietario,
           id_inquilino: reserva.id_inquilino,
           remitente: 'inquilino',
-          contenido: `💵 Avisé un pago en efectivo por "${reserva.PROPIEDADES?.titulo}": L. ${formatoL(datos.monto)} de alquiler + L. ${formatoL(calcularCargo(datos.monto, pctInquilino))} de cargo de servicio = L. ${formatoL(totalAEntregar)} en total. Por favor confírmalo en tu panel cuando lo recibas.`
+          contenido: `💵 Avisé un pago en efectivo por "${reserva.PROPIEDADES?.titulo}": L. ${formatoL(datosPago.monto)} de alquiler + L. ${formatoL(calcularCargo(datosPago.monto, pctInquilino))} de cargo de servicio = L. ${formatoL(totalAEntregar)} en total. Por favor confírmalo en tu panel cuando lo recibas.`
         }).catch(() => {})
       }
 
       setFormPago({ ...formPago, [id_contrato]: {} })
       setArchivoComprobante({ ...archivoComprobante, [id_contrato]: null })
-      setExito(datos.metodo_pago === 'efectivo'
+      setExito(datosPago.metodo_pago === 'efectivo'
         ? `Aviso enviado. Entrega L. ${formatoL(totalAEntregar)} al propietario; el pago contará cuando él confirme que lo recibió.`
         : 'Pago registrado correctamente')
       cargarDatos()
@@ -227,8 +227,8 @@ function MisReservas() {
   }
 
   const handleEnviarCalificacion = async (id_contrato) => {
-    const datos = formCalificacion[id_contrato] || {}
-    if (!datos.puntuacion) {
+    const datosCalificacion = formCalificacion[id_contrato] || {}
+    if (!datosCalificacion.puntuacion) {
       setError('Selecciona una puntuación antes de enviar tu calificación')
       return
     }
@@ -239,8 +239,8 @@ function MisReservas() {
       await createCalificacion({
         id_contrato,
         tipo_autor: 'inquilino',
-        puntuacion: datos.puntuacion,
-        comentario: datos.comentario || null
+        puntuacion: datosCalificacion.puntuacion,
+        comentario: datosCalificacion.comentario || null
       })
       setExito('¡Gracias por tu calificación!')
       cargarDatos()
@@ -263,53 +263,53 @@ function MisReservas() {
         <p style={styles.mensaje}>Todavía no has solicitado ninguna reserva.</p>
       ) : (
         <div style={styles.lista}>
-          {reservasConDetalle.map(r => {
-            const metodoSeleccionado = formPago[r.contrato?.id_contrato]?.metodo_pago
+          {reservasConDetalle.map(reserva => {
+            const metodoSeleccionado = formPago[reserva.contrato?.id_contrato]?.metodo_pago
 
             return (
-              <div key={r.id_reserva} style={styles.card}>
+              <div key={reserva.id_reserva} style={styles.card}>
                 <div style={styles.cardHeader}>
-                  <h3 style={styles.propiedadTitulo}>{r.PROPIEDADES?.titulo}</h3>
+                  <h3 style={styles.propiedadTitulo}>{reserva.PROPIEDADES?.titulo}</h3>
                   <span style={{
                     ...styles.badge,
                     backgroundColor:
-                      r.estado === 'aprobada' ? '#28a745' :
-                      r.estado === 'pendiente' ? '#ffc107' :
+                      reserva.estado === 'aprobada' ? '#28a745' :
+                      reserva.estado === 'pendiente' ? '#ffc107' :
                       '#e94560'
                   }}>
-                    {r.estado}
+                    {reserva.estado}
                   </span>
                 </div>
-                <p style={styles.fechas}>{r.fecha_inicio} al {r.fecha_fin}</p>
+                <p style={styles.fechas}>{reserva.fecha_inicio} al {reserva.fecha_fin}</p>
 
-                {r.contrato && r.contrato.estado === 'activo' && (
+                {reserva.contrato && reserva.contrato.estado === 'activo' && (
                   <div style={styles.detalleContrato}>
-                    {r.contrato.monto_total != null ? (
-                      <p style={styles.lineaDetalle}>Total de la estadía: L. {r.contrato.monto_total}</p>
+                    {reserva.contrato.monto_total != null ? (
+                      <p style={styles.lineaDetalle}>Total de la estadía: L. {reserva.contrato.monto_total}</p>
                     ) : (
-                      <p style={styles.lineaDetalle}>Monto mensual: L. {r.contrato.monto_mensual}</p>
+                      <p style={styles.lineaDetalle}>Monto mensual: L. {reserva.contrato.monto_mensual}</p>
                     )}
-                    <p style={styles.lineaDetalle}>Depósito requerido: L. {r.contrato.deposito}</p>
-                    <p style={styles.lineaDetalle}>Total pagado: L. {r.totalPagado.toFixed(2)}</p>
+                    <p style={styles.lineaDetalle}>Depósito requerido: L. {reserva.contrato.deposito}</p>
+                    <p style={styles.lineaDetalle}>Total pagado: L. {reserva.totalPagado.toFixed(2)}</p>
 
-                    {r.pagosDelContrato.length > 0 && (
+                    {reserva.pagosDelContrato.length > 0 && (
                       <div style={styles.historialPagos}>
-                        {r.pagosDelContrato.map(p => (
-                          <p key={p.id_pago} style={styles.itemPago}>
-                            L. {p.monto}{Number(p.comision_inquilino) > 0 && <span style={styles.cargoServicio}> (+ L. {formatoL(p.comision_inquilino)} cargo de servicio)</span>} — {p.metodo_pago} — {p.fecha_pago}
-                            {p.estado === 'pendiente' && (
+                        {reserva.pagosDelContrato.map(pago => (
+                          <p key={pago.id_pago} style={styles.itemPago}>
+                            L. {pago.monto}{Number(pago.comision_inquilino) > 0 && <span style={styles.cargoServicio}> (+ L. {formatoL(pago.comision_inquilino)} cargo de servicio)</span>} — {pago.metodo_pago} — {pago.fecha_pago}
+                            {pago.estado === 'pendiente' && (
                               <span style={styles.etiquetaPendiente}>⏳ Pendiente de confirmación del propietario</span>
                             )}
-                            {p.estado === 'fallido' && (
+                            {pago.estado === 'fallido' && (
                               <span style={styles.etiquetaRechazado}>
-                                ✕ No confirmado por el propietario{p.nota_resolucion ? `: ${p.nota_resolucion}` : ''}
+                                ✕ No confirmado por el propietario{pago.nota_resolucion ? `: ${pago.nota_resolucion}` : ''}
                               </span>
                             )}
-                            {p.referencia && p.referencia.startsWith('http') && (
-                              <> — <a href={p.referencia} target="_blank" rel="noreferrer" style={styles.linkComprobante}>Ver comprobante</a></>
+                            {pago.referencia && pago.referencia.startsWith('http') && (
+                              <> — <a href={pago.referencia} target="_blank" rel="noreferrer" style={styles.linkComprobante}>Ver comprobante</a></>
                             )}
-                            {p.estado === 'completado' && (
-                              <> — <Link to={`/recibo/${p.id_pago}`} style={styles.linkComprobante}>Ver recibo</Link></>
+                            {pago.estado === 'completado' && (
+                              <> — <Link to={`/recibo/${pago.id_pago}`} style={styles.linkComprobante}>Ver recibo</Link></>
                             )}
                           </p>
                         ))}
@@ -320,13 +320,13 @@ function MisReservas() {
                       <input
                         type="number"
                         placeholder="Monto a pagar"
-                        value={formPago[r.contrato.id_contrato]?.monto || ''}
-                        onChange={(e) => handleChangePago(r.contrato.id_contrato, 'monto', e.target.value)}
+                        value={formPago[reserva.contrato.id_contrato]?.monto || ''}
+                        onChange={(e) => handleChangePago(reserva.contrato.id_contrato, 'monto', e.target.value)}
                         style={styles.inputPago}
                       />
                       <select
-                        value={formPago[r.contrato.id_contrato]?.metodo_pago || ''}
-                        onChange={(e) => handleChangePago(r.contrato.id_contrato, 'metodo_pago', e.target.value)}
+                        value={formPago[reserva.contrato.id_contrato]?.metodo_pago || ''}
+                        onChange={(e) => handleChangePago(reserva.contrato.id_contrato, 'metodo_pago', e.target.value)}
                         style={styles.inputPago}
                       >
                         <option value="">Método de pago</option>
@@ -339,16 +339,16 @@ function MisReservas() {
                         <input
                           type="file"
                           accept="image/*"
-                          onChange={(e) => handleSeleccionarComprobante(r.contrato.id_contrato, e.target.files[0])}
+                          onChange={(e) => handleSeleccionarComprobante(reserva.contrato.id_contrato, e.target.files[0])}
                           style={styles.inputPago}
                         />
                       )}
 
-                      {metodoSeleccionado && parseFloat(formPago[r.contrato.id_contrato]?.monto) > 0 && (
+                      {metodoSeleccionado && parseFloat(formPago[reserva.contrato.id_contrato]?.monto) > 0 && (
                         <p style={styles.desglose}>
-                          Se aplican <strong>L. {formatoL(formPago[r.contrato.id_contrato].monto)}</strong> a tu contrato
-                          {pctInquilino > 0 && <> + cargo de servicio de RentaFácil ({pctInquilino}%): <strong>L. {formatoL(calcularCargo(formPago[r.contrato.id_contrato].monto, pctInquilino))}</strong></>}
-                          {' '}= <strong>Total a pagar: L. {formatoL(parseFloat(formPago[r.contrato.id_contrato].monto) + calcularCargo(formPago[r.contrato.id_contrato].monto, pctInquilino))}</strong>
+                          Se aplican <strong>L. {formatoL(formPago[reserva.contrato.id_contrato].monto)}</strong> a tu contrato
+                          {pctInquilino > 0 && <> + cargo de servicio de RentaFácil ({pctInquilino}%): <strong>L. {formatoL(calcularCargo(formPago[reserva.contrato.id_contrato].monto, pctInquilino))}</strong></>}
+                          {' '}= <strong>Total a pagar: L. {formatoL(parseFloat(formPago[reserva.contrato.id_contrato].monto) + calcularCargo(formPago[reserva.contrato.id_contrato].monto, pctInquilino))}</strong>
                         </p>
                       )}
 
@@ -363,18 +363,18 @@ function MisReservas() {
                         <input
                           type="text"
                           placeholder="Referencia (opcional)"
-                          value={formPago[r.contrato.id_contrato]?.referencia || ''}
-                          onChange={(e) => handleChangePago(r.contrato.id_contrato, 'referencia', e.target.value)}
+                          value={formPago[reserva.contrato.id_contrato]?.referencia || ''}
+                          onChange={(e) => handleChangePago(reserva.contrato.id_contrato, 'referencia', e.target.value)}
                           style={styles.inputPago}
                         />
                       )}
 
                       <button
-                        onClick={() => handleRegistrarPago(r)}
+                        onClick={() => handleRegistrarPago(reserva)}
                         className="btn btn-primario btn-sm"
-                        disabled={procesando === r.contrato.id_contrato}
+                        disabled={procesando === reserva.contrato.id_contrato}
                       >
-                        {procesando === r.contrato.id_contrato
+                        {procesando === reserva.contrato.id_contrato
                           ? 'Procesando...'
                           : metodoSeleccionado === 'tarjeta' ? 'Pagar con tarjeta'
                           : metodoSeleccionado === 'efectivo' ? 'Avisar pago en efectivo' : 'Registrar pago'}
@@ -382,13 +382,13 @@ function MisReservas() {
                     </div>
 
                     <div style={{ display: 'flex', gap: '0.6rem', marginTop: '0.8rem' }}>
-                      <Link to={`/contrato/${r.contrato.id_contrato}`} className="btn btn-secundario btn-sm">
+                      <Link to={`/contrato/${reserva.contrato.id_contrato}`} className="btn btn-secundario btn-sm">
                         Ver / firmar contrato
                       </Link>
                       <button
-                        onClick={() => handleCancelar(r)}
+                        onClick={() => handleCancelar(reserva)}
                         className="btn btn-peligro btn-sm"
-                        disabled={procesando === r.contrato.id_contrato}
+                        disabled={procesando === reserva.contrato.id_contrato}
                       >
                         Cancelar este contrato
                       </button>
@@ -396,10 +396,10 @@ function MisReservas() {
                   </div>
                 )}
 
-                {r.contrato && r.contrato.estado === 'cancelado' && (() => {
-                  const miCalificacion = r.contrato.CALIFICACIONES?.find(c => c.tipo_autor === 'inquilino')
-                  const calificacionPropietario = r.contrato.CALIFICACIONES?.find(c => c.tipo_autor === 'propietario')
-                  const puntuacionSeleccionada = formCalificacion[r.contrato.id_contrato]?.puntuacion || 0
+                {reserva.contrato && reserva.contrato.estado === 'cancelado' && (() => {
+                  const miCalificacion = reserva.contrato.CALIFICACIONES?.find(calificacion => calificacion.tipo_autor === 'inquilino')
+                  const calificacionPropietario = reserva.contrato.CALIFICACIONES?.find(calificacion => calificacion.tipo_autor === 'propietario')
+                  const puntuacionSeleccionada = formCalificacion[reserva.contrato.id_contrato]?.puntuacion || 0
 
                   return (
                     <div style={styles.bloqueCalificacion}>
@@ -421,29 +421,29 @@ function MisReservas() {
                         <div style={styles.formCalificar}>
                           <p style={styles.tituloCalificar}>¿Cómo fue tu experiencia con este propietario?</p>
                           <div style={styles.estrellas}>
-                            {[1, 2, 3, 4, 5].map(n => (
+                            {[1, 2, 3, 4, 5].map(estrella => (
                               <button
-                                key={n}
+                                key={estrella}
                                 type="button"
-                                onClick={() => handleCambiarPuntuacion(r.contrato.id_contrato, n)}
+                                onClick={() => handleCambiarPuntuacion(reserva.contrato.id_contrato, estrella)}
                                 style={styles.botonEstrella}
                               >
-                                {n <= puntuacionSeleccionada ? '★' : '☆'}
+                                {estrella <= puntuacionSeleccionada ? '★' : '☆'}
                               </button>
                             ))}
                           </div>
                           <textarea
                             placeholder="Comentario (opcional)"
-                            value={formCalificacion[r.contrato.id_contrato]?.comentario || ''}
-                            onChange={(e) => handleCambiarComentario(r.contrato.id_contrato, e.target.value)}
+                            value={formCalificacion[reserva.contrato.id_contrato]?.comentario || ''}
+                            onChange={(e) => handleCambiarComentario(reserva.contrato.id_contrato, e.target.value)}
                             style={styles.textareaCalificar}
                           />
                           <button
-                            onClick={() => handleEnviarCalificacion(r.contrato.id_contrato)}
+                            onClick={() => handleEnviarCalificacion(reserva.contrato.id_contrato)}
                             className="btn btn-primario btn-sm"
-                            disabled={enviandoCalificacion === r.contrato.id_contrato}
+                            disabled={enviandoCalificacion === reserva.contrato.id_contrato}
                           >
-                            {enviandoCalificacion === r.contrato.id_contrato ? 'Enviando...' : 'Enviar calificación'}
+                            {enviandoCalificacion === reserva.contrato.id_contrato ? 'Enviando...' : 'Enviar calificación'}
                           </button>
                         </div>
                       )}
