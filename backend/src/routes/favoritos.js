@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import supabase from '../db.js'
-import { usuarioDelToken } from '../utils/auth.js'
+import { usuarioDelToken, buscarInquilinoPorAuth } from '../utils/auth.js'
 import { SELECT } from './propiedades.js'
 
 const router = Router()
@@ -13,8 +13,7 @@ async function inquilinoDelToken(req, res) {
     return null
   }
 
-  const { data: inquilino, error } = await supabase
-    .from('inquilinos').select('id_inquilino').eq('auth_user_id', user.id).maybeSingle()
+  const { data: inquilino, error } = await buscarInquilinoPorAuth(user.id, 'id_inquilino')
   if (error) {
     res.status(500).json({ error: error.message })
     return null
