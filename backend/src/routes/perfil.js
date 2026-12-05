@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import multer from 'multer'
 import supabase from '../db.js'
-import { usuarioDelToken } from '../utils/auth.js'
+import { usuarioDelToken, buscarPropietarioPorAuth, buscarInquilinoPorAuth } from '../utils/auth.js'
 
 const router = Router()
 const BUCKET = 'fotos-perfil'
@@ -14,12 +14,10 @@ const upload = multer({
 
 // Busca el perfil del usuario: primero como propietario y luego como inquilino
 async function buscarPerfil(user) {
-  const { data: prop } = await supabase
-    .from('propietarios').select('*').eq('auth_user_id', user.id).maybeSingle()
+  const { data: prop } = await buscarPropietarioPorAuth(user.id)
   if (prop) return { rol: 'anfitrion', tabla: 'propietarios', llave: 'id_propietario', perfil: prop }
 
-  const { data: inq } = await supabase
-    .from('inquilinos').select('*').eq('auth_user_id', user.id).maybeSingle()
+  const { data: inq } = await buscarInquilinoPorAuth(user.id)
   if (inq) return { rol: 'inquilino', tabla: 'inquilinos', llave: 'id_inquilino', perfil: inq }
 
   return null
