@@ -76,6 +76,7 @@ function PanelAdmin() {
 
   // Pin de ubicación que el propietario coloca en el mapa al crear una propiedad
   const [coordenadas, setCoordenadas] = useState({ latitud: null, longitud: null })
+  const [faltaPin, setFaltaPin] = useState(false)
 
   const [imagenesNuevas, setImagenesNuevas] = useState([])
 
@@ -542,6 +543,12 @@ function PanelAdmin() {
       return
     }
 
+    if (coordenadas.latitud === null || coordenadas.longitud === null) {
+      setFaltaPin(true)
+      setError('Coloca el pin de la propiedad en el mapa antes de guardar')
+      return
+    }
+
     try {
       // Primero se crea la ubicación real que escribió el propietario
       const resUbicacion = await createUbicacion({
@@ -591,6 +598,7 @@ function PanelAdmin() {
         departamento: '', municipio: '', direccion: ''
       })
       setCoordenadas({ latitud: null, longitud: null })
+      setFaltaPin(false)
       imagenesNuevas.forEach(img => URL.revokeObjectURL(img.previewUrl))
       setImagenesNuevas([])
       cargarDatos()
@@ -941,7 +949,7 @@ function PanelAdmin() {
         <div style={styles.seccionHeader}>
           <h3 style={styles.seccionTitulo}>Mis propiedades</h3>
           <button
-            onClick={() => { setMostrarFormulario(!mostrarFormulario); setError(null) }}
+            onClick={() => { setMostrarFormulario(!mostrarFormulario); setError(null); setFaltaPin(false) }}
             className="btn btn-primario"
             disabled={!propietarioActual}
           >
@@ -1044,15 +1052,19 @@ function PanelAdmin() {
             </div>
 
             <div style={styles.campo}>
-              <label style={styles.label}>Ubicación exacta en el mapa</label>
+              <label style={styles.label}>Ubicación exacta en el mapa *</label>
               <SelectorUbicacion
                 latitud={coordenadas.latitud}
                 longitud={coordenadas.longitud}
-                onChange={setCoordenadas}
+                onChange={(nuevasCoordenadas) => { setCoordenadas(nuevasCoordenadas); setFaltaPin(false) }}
                 departamento={form.departamento}
                 municipio={form.municipio}
                 direccion={form.direccion}
+                obligatorio
               />
+              {faltaPin && (
+                <p style={styles.error}>Coloca el pin en el mapa para poder guardar la propiedad.</p>
+              )}
             </div>
 
             <div style={styles.agregarImagen}>
