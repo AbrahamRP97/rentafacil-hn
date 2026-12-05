@@ -98,11 +98,11 @@ function PanelAdmin() {
       getReservas(),
       getContratos(),
       getPagos()
-    ]).then(([p, r, c, pa]) => {
-      setPropiedades(p.data)
-      setReservas(r.data)
-      setContratos(c.data)
-      setPagos(pa.data)
+    ]).then(([resPropiedades, resReservas, resContratos, resPagos]) => {
+      setPropiedades(resPropiedades.data)
+      setReservas(resReservas.data)
+      setContratos(resContratos.data)
+      setPagos(resPagos.data)
       setLoading(false)
     }).catch(() => setLoading(false))
   }
@@ -117,48 +117,48 @@ function PanelAdmin() {
       return
     }
 
-    const propias = propiedades.filter(p => p.id_propietario === propietarioActual.id_propietario)
+    const propias = propiedades.filter(propiedad => propiedad.id_propietario === propietarioActual.id_propietario)
     setPropiedadesPropias(propias)
 
-    const idsPropiedades = propias.map(p => p.id_propiedad)
-    const reservasPropias = reservas.filter(r => idsPropiedades.includes(r.id_propiedad))
+    const idsPropiedades = propias.map(propiedad => propiedad.id_propiedad)
+    const reservasPropias = reservas.filter(reserva => idsPropiedades.includes(reserva.id_propiedad))
 
-    setReservasPendientes(reservasPropias.filter(r => r.estado === 'pendiente'))
+    setReservasPendientes(reservasPropias.filter(reserva => reserva.estado === 'pendiente'))
 
-    const idsReservas = reservasPropias.map(r => r.id_reserva)
-    const contratosDePropias = contratos.filter(c => idsReservas.includes(c.id_reserva))
+    const idsReservas = reservasPropias.map(reserva => reserva.id_reserva)
+    const contratosDePropias = contratos.filter(contrato => idsReservas.includes(contrato.id_reserva))
     setContratosPropios(contratosDePropias)
 
-    const idsContratos = contratosDePropias.map(c => c.id_contrato)
-    setPagosPropios(pagos.filter(pg => idsContratos.includes(pg.id_contrato)))
+    const idsContratos = contratosDePropias.map(contrato => contrato.id_contrato)
+    setPagosPropios(pagos.filter(pago => idsContratos.includes(pago.id_contrato)))
   }, [propiedades, reservas, contratos, pagos, propietarioActual])
 
-  const contratosConDetalle = contratosPropios.map(c => {
-    const reservaRelacionada = reservas.find(r => r.id_reserva === c.id_reserva)
-    return { ...c, reserva: reservaRelacionada }
+  const contratosConDetalle = contratosPropios.map(contrato => {
+    const reservaRelacionada = reservas.find(reserva => reserva.id_reserva === contrato.id_reserva)
+    return { ...contrato, reserva: reservaRelacionada }
   })
 
-  const pagosConDetalle = pagosPropios.map(p => {
-    const contratoRelacionado = contratosConDetalle.find(c => c.id_contrato === p.id_contrato)
-    return { ...p, contrato: contratoRelacionado }
+  const pagosConDetalle = pagosPropios.map(pago => {
+    const contratoRelacionado = contratosConDetalle.find(contrato => contrato.id_contrato === pago.id_contrato)
+    return { ...pago, contrato: contratoRelacionado }
   }).sort((a, b) => new Date(b.fecha_pago) - new Date(a.fecha_pago))
 
   const pagosEfectivoPendientes = pagosConDetalle.filter(
-    p => p.metodo_pago === 'efectivo' && p.estado === 'pendiente'
+    pago => pago.metodo_pago === 'efectivo' && pago.estado === 'pendiente'
   )
-  const pagosCompletados = pagosConDetalle.filter(p => p.estado === 'completado')
+  const pagosCompletados = pagosConDetalle.filter(pago => pago.estado === 'completado')
 
   // Saldo con RentaFácil: transferencia/efectivo -> el propietario cobró y debe las comisiones;
   // tarjeta -> RentaFácil cobró y le debe al propietario (monto - su comisión)
   const pagosPorLiquidar = pagosCompletados.filter(
-    p => !p.liquidado && (Number(p.comision_inquilino) > 0 || Number(p.comision_propietario) > 0)
+    pago => !pago.liquidado && (Number(pago.comision_inquilino) > 0 || Number(pago.comision_propietario) > 0)
   )
   const debeARentaFacil = pagosPorLiquidar
-    .filter(p => p.metodo_pago !== 'tarjeta')
-    .reduce((s, p) => s + Number(p.comision_inquilino) + Number(p.comision_propietario), 0)
+    .filter(pago => pago.metodo_pago !== 'tarjeta')
+    .reduce((suma, pago) => suma + Number(pago.comision_inquilino) + Number(pago.comision_propietario), 0)
   const rentaFacilLeDebe = pagosPorLiquidar
-    .filter(p => p.metodo_pago === 'tarjeta')
-    .reduce((s, p) => s + Number(p.monto) - Number(p.comision_propietario), 0)
+    .filter(pago => pago.metodo_pago === 'tarjeta')
+    .reduce((suma, pago) => suma + Number(pago.monto) - Number(pago.comision_propietario), 0)
 
   const cargarImagenes = async (id_propiedad) => {
     try {
@@ -313,7 +313,7 @@ function PanelAdmin() {
         instrucciones_checkin: instrucciones || null
       })
 
-      const reserva = reservasPendientes.find(r => r.id_reserva === id_reserva)
+      const reserva = reservasPendientes.find(reservaPendiente => reservaPendiente.id_reserva === id_reserva)
       if (reserva) {
         let contenido = `✅ Tu solicitud de reserva para "${reserva.PROPIEDADES?.titulo}" (${reserva.fecha_inicio} al ${reserva.fecha_fin}) fue aprobada. Ya puedes revisar y firmar tu contrato digital en "Mis reservas".`
         if (instrucciones) {
@@ -342,7 +342,7 @@ function PanelAdmin() {
     try {
       await updateReserva(id_reserva, { estado: 'rechazada' })
 
-      const reserva = reservasPendientes.find(r => r.id_reserva === id_reserva)
+      const reserva = reservasPendientes.find(reservaPendiente => reservaPendiente.id_reserva === id_reserva)
       if (reserva) {
         await enviarMensaje({
           id_propiedad: reserva.id_propiedad,
@@ -367,7 +367,7 @@ function PanelAdmin() {
     try {
       await cancelarContrato({ id_contrato })
 
-      const contrato = contratosConDetalle.find(c => c.id_contrato === id_contrato)
+      const contrato = contratosConDetalle.find(contratoConDetalle => contratoConDetalle.id_contrato === id_contrato)
       if (contrato?.reserva) {
         await enviarMensaje({
           id_propiedad: contrato.reserva.id_propiedad,
@@ -415,24 +415,24 @@ function PanelAdmin() {
     }
   }
 
-  const handleAbrirEditar = (p) => {
+  const handleAbrirEditar = (propiedad) => {
     setErrorEdicion(null)
-    setPropiedadEditando(p)
+    setPropiedadEditando(propiedad)
     setFormEdicion({
-      titulo: p.titulo || '',
-      descripcion: p.descripcion || '',
-      tipo: p.tipo || 'apartamento',
-      precio_mensual: String(p.precio_mensual ?? ''),
-      habitaciones: String(p.habitaciones ?? ''),
-      banos: String(p.banos ?? ''),
-      metros_cuadrados: p.metros_cuadrados != null ? String(p.metros_cuadrados) : '',
-      acepta_estadias_cortas: p.acepta_estadias_cortas !== false,
-      estancia_minima_noches: String(p.estancia_minima_noches ?? 1),
-      departamento: p.UBICACIONES?.departamento || '',
-      municipio: p.UBICACIONES?.municipio || '',
-      direccion: p.UBICACIONES?.direccion || '',
-      latitud: p.UBICACIONES?.latitud ?? null,
-      longitud: p.UBICACIONES?.longitud ?? null
+      titulo: propiedad.titulo || '',
+      descripcion: propiedad.descripcion || '',
+      tipo: propiedad.tipo || 'apartamento',
+      precio_mensual: String(propiedad.precio_mensual ?? ''),
+      habitaciones: String(propiedad.habitaciones ?? ''),
+      banos: String(propiedad.banos ?? ''),
+      metros_cuadrados: propiedad.metros_cuadrados != null ? String(propiedad.metros_cuadrados) : '',
+      acepta_estadias_cortas: propiedad.acepta_estadias_cortas !== false,
+      estancia_minima_noches: String(propiedad.estancia_minima_noches ?? 1),
+      departamento: propiedad.UBICACIONES?.departamento || '',
+      municipio: propiedad.UBICACIONES?.municipio || '',
+      direccion: propiedad.UBICACIONES?.direccion || '',
+      latitud: propiedad.UBICACIONES?.latitud ?? null,
+      longitud: propiedad.UBICACIONES?.longitud ?? null
     })
   }
 
@@ -466,8 +466,8 @@ function PanelAdmin() {
     setGuardandoEdicion(true)
     try {
       // Ubicación: solo se toca si el propietario cambió la dirección o el pin
-      const u = propiedadEditando.UBICACIONES || {}
-      const num = (v) => (v === null || v === undefined || v === '' ? null : Number(v))
+      const ubicacionActual = propiedadEditando.UBICACIONES || {}
+      const num = (valor) => (valor === null || valor === undefined || valor === '' ? null : Number(valor))
       const datosUbicacion = {
         departamento: formEdicion.departamento.trim(),
         municipio: formEdicion.municipio.trim(),
@@ -476,17 +476,17 @@ function PanelAdmin() {
         longitud: num(formEdicion.longitud)
       }
       const cambioUbicacion =
-        datosUbicacion.departamento !== (u.departamento || '') ||
-        datosUbicacion.municipio !== (u.municipio || '') ||
-        datosUbicacion.direccion !== (u.direccion || '') ||
-        datosUbicacion.latitud !== num(u.latitud) ||
-        datosUbicacion.longitud !== num(u.longitud)
+        datosUbicacion.departamento !== (ubicacionActual.departamento || '') ||
+        datosUbicacion.municipio !== (ubicacionActual.municipio || '') ||
+        datosUbicacion.direccion !== (ubicacionActual.direccion || '') ||
+        datosUbicacion.latitud !== num(ubicacionActual.latitud) ||
+        datosUbicacion.longitud !== num(ubicacionActual.longitud)
 
       let idUbicacion = propiedadEditando.id_ubicacion
       if (cambioUbicacion) {
         // Si otra propiedad comparte esta misma ubicación (datos antiguos), no se modifica:
         // se crea una ubicación nueva para esta propiedad y se vincula a ella.
-        const compartida = propiedades.filter(x => x.id_ubicacion === idUbicacion).length > 1
+        const compartida = propiedades.filter(propiedad => propiedad.id_ubicacion === idUbicacion).length > 1
         if (compartida || !idUbicacion) {
           const resNueva = await createUbicacion(datosUbicacion)
           idUbicacion = resNueva.data.id_ubicacion
@@ -625,12 +625,12 @@ function PanelAdmin() {
         </div>
         <div style={styles.statCard}>
           <span style={styles.statIcono}>📄</span>
-          <span style={styles.statNumero}>{contratosConDetalle.filter(c => c.estado === 'activo').length}</span>
+          <span style={styles.statNumero}>{contratosConDetalle.filter(contrato => contrato.estado === 'activo').length}</span>
           <span style={styles.statLabel}>Mis contratos activos</span>
         </div>
         <div style={styles.statCard}>
           <span style={styles.statIcono}>💰</span>
-          <span style={styles.statNumero}>{pagosPropios.filter(p => p.estado === 'completado').length}</span>
+          <span style={styles.statNumero}>{pagosPropios.filter(pago => pago.estado === 'completado').length}</span>
           <span style={styles.statLabel}>Mis pagos</span>
         </div>
       </div>
@@ -655,20 +655,20 @@ function PanelAdmin() {
               </tr>
             </thead>
             <tbody>
-              {reservasPendientes.map(r => (
-                <tr key={r.id_reserva} style={styles.tr}>
-                  <td style={styles.td}>{r.PROPIEDADES?.titulo}</td>
-                  <td style={styles.td}>{r.INQUILINOS?.nombre} {r.INQUILINOS?.apellido}</td>
-                  <td style={styles.td}>{r.fecha_inicio}</td>
-                  <td style={styles.td}>{r.fecha_fin}</td>
+              {reservasPendientes.map(reserva => (
+                <tr key={reserva.id_reserva} style={styles.tr}>
+                  <td style={styles.td}>{reserva.PROPIEDADES?.titulo}</td>
+                  <td style={styles.td}>{reserva.INQUILINOS?.nombre} {reserva.INQUILINOS?.apellido}</td>
+                  <td style={styles.td}>{reserva.fecha_inicio}</td>
+                  <td style={styles.td}>{reserva.fecha_fin}</td>
                   <td style={styles.td}>
                     <input
                       type="number"
                       placeholder="Opcional"
-                      value={depositoPorReserva[r.id_reserva] || ''}
+                      value={depositoPorReserva[reserva.id_reserva] || ''}
                       onChange={(e) => setDepositoPorReserva({
                         ...depositoPorReserva,
-                        [r.id_reserva]: e.target.value
+                        [reserva.id_reserva]: e.target.value
                       })}
                       style={styles.inputDeposito}
                     />
@@ -676,10 +676,10 @@ function PanelAdmin() {
                   <td style={styles.td}>
                     <textarea
                       placeholder="Ej: código de la puerta, hora de llegada, contacto..."
-                      value={checkinPorReserva[r.id_reserva] || ''}
+                      value={checkinPorReserva[reserva.id_reserva] || ''}
                       onChange={(e) => setCheckinPorReserva({
                         ...checkinPorReserva,
-                        [r.id_reserva]: e.target.value
+                        [reserva.id_reserva]: e.target.value
                       })}
                       style={styles.textareaCheckin}
                     />
@@ -687,16 +687,16 @@ function PanelAdmin() {
                   <td style={styles.td}>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                       <button
-                        onClick={() => handleAprobarReserva(r.id_reserva)}
+                        onClick={() => handleAprobarReserva(reserva.id_reserva)}
                         className="btn btn-exito btn-sm"
-                        disabled={reservaProcesandoId === r.id_reserva}
+                        disabled={reservaProcesandoId === reserva.id_reserva}
                       >
-                        {reservaProcesandoId === r.id_reserva ? '...' : 'Aprobar'}
+                        {reservaProcesandoId === reserva.id_reserva ? '...' : 'Aprobar'}
                       </button>
                       <button
-                        onClick={() => handleRechazarReserva(r.id_reserva)}
+                        onClick={() => handleRechazarReserva(reserva.id_reserva)}
                         className="btn btn-peligro btn-sm"
-                        disabled={reservaProcesandoId === r.id_reserva}
+                        disabled={reservaProcesandoId === reserva.id_reserva}
                       >
                         Rechazar
                       </button>
@@ -718,7 +718,7 @@ function PanelAdmin() {
             <div>
               <h3 style={{ ...styles.seccionTitulo, margin: 0 }}>Mis contratos</h3>
               <p style={styles.resumenPagosTexto}>
-                {contratosConDetalle.filter(c => c.estado === 'activo').length} activo(s) de {contratosConDetalle.length} en total
+                {contratosConDetalle.filter(contrato => contrato.estado === 'activo').length} activo(s) de {contratosConDetalle.length} en total
               </p>
             </div>
             <span style={styles.flechaToggle}>{mostrarContratos ? '▲' : '▼'}</span>
@@ -739,47 +739,47 @@ function PanelAdmin() {
                 </tr>
               </thead>
               <tbody>
-                {contratosConDetalle.map(c => (
-                  <tr key={c.id_contrato} style={styles.tr}>
-                    <td style={styles.td}>{c.reserva?.PROPIEDADES?.titulo}</td>
-                    <td style={styles.td}>{c.reserva?.INQUILINOS?.nombre} {c.reserva?.INQUILINOS?.apellido}</td>
-                    <td style={styles.td}>{c.fecha_inicio}</td>
-                    <td style={styles.td}>{c.fecha_fin}</td>
+                {contratosConDetalle.map(contrato => (
+                  <tr key={contrato.id_contrato} style={styles.tr}>
+                    <td style={styles.td}>{contrato.reserva?.PROPIEDADES?.titulo}</td>
+                    <td style={styles.td}>{contrato.reserva?.INQUILINOS?.nombre} {contrato.reserva?.INQUILINOS?.apellido}</td>
+                    <td style={styles.td}>{contrato.fecha_inicio}</td>
+                    <td style={styles.td}>{contrato.fecha_fin}</td>
                     <td style={styles.td}>
-                      {c.monto_total != null ? `L. ${c.monto_total}` : `L. ${c.monto_mensual} / mes`}
+                      {contrato.monto_total != null ? `L. ${contrato.monto_total}` : `L. ${contrato.monto_mensual} / mes`}
                     </td>
-                    <td style={styles.td}>L. {c.deposito}</td>
+                    <td style={styles.td}>L. {contrato.deposito}</td>
                     <td style={styles.td}>
                       <span style={{
                         ...styles.badge,
-                        backgroundColor: c.estado === 'activo' ? '#28a745' : c.estado === 'cancelado' ? '#e94560' : '#ffc107'
+                        backgroundColor: contrato.estado === 'activo' ? '#28a745' : contrato.estado === 'cancelado' ? '#e94560' : '#ffc107'
                       }}>
-                        {c.estado}
+                        {contrato.estado}
                       </span>
                     </td>
                     <td style={styles.td}>
                       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <Link to={`/contrato/${c.id_contrato}`} className="btn btn-secundario btn-sm">
+                        <Link to={`/contrato/${contrato.id_contrato}`} className="btn btn-secundario btn-sm">
                           Ver contrato
                         </Link>
-                        {c.estado === 'activo' && (
+                        {contrato.estado === 'activo' && (
                           <button
-                            onClick={() => handleCancelarContrato(c.id_contrato)}
+                            onClick={() => handleCancelarContrato(contrato.id_contrato)}
                             className="btn btn-peligro btn-sm"
-                            disabled={contratoProcesandoId === c.id_contrato}
+                            disabled={contratoProcesandoId === contrato.id_contrato}
                           >
-                            {contratoProcesandoId === c.id_contrato ? '...' : 'Cancelar'}
+                            {contratoProcesandoId === contrato.id_contrato ? '...' : 'Cancelar'}
                           </button>
                         )}
-                        {c.estado === 'cancelado' && (
-                          c.CALIFICACIONES?.find(cal => cal.tipo_autor === 'propietario') ? (
+                        {contrato.estado === 'cancelado' && (
+                          contrato.CALIFICACIONES?.find(cal => cal.tipo_autor === 'propietario') ? (
                             <span style={styles.calificacionYaEnviada}>
-                              {'★'.repeat(c.CALIFICACIONES.find(cal => cal.tipo_autor === 'propietario').puntuacion)}
-                              {'☆'.repeat(5 - c.CALIFICACIONES.find(cal => cal.tipo_autor === 'propietario').puntuacion)}
+                              {'★'.repeat(contrato.CALIFICACIONES.find(cal => cal.tipo_autor === 'propietario').puntuacion)}
+                              {'☆'.repeat(5 - contrato.CALIFICACIONES.find(cal => cal.tipo_autor === 'propietario').puntuacion)}
                             </span>
                           ) : (
                             <button
-                              onClick={() => handleAbrirCalificar(c.id_contrato)}
+                              onClick={() => handleAbrirCalificar(contrato.id_contrato)}
                               className="btn btn-secundario btn-sm"
                             >
                               ⭐ Calificar inquilino
@@ -814,33 +814,33 @@ function PanelAdmin() {
               </tr>
             </thead>
             <tbody>
-              {pagosEfectivoPendientes.map(p => (
-                <tr key={p.id_pago} style={styles.tr}>
-                  <td style={styles.td}>{p.contrato?.reserva?.PROPIEDADES?.titulo}</td>
-                  <td style={styles.td}>{p.contrato?.reserva?.INQUILINOS?.nombre} {p.contrato?.reserva?.INQUILINOS?.apellido}</td>
-                  <td style={styles.td}>L. {p.monto}</td>
+              {pagosEfectivoPendientes.map(pago => (
+                <tr key={pago.id_pago} style={styles.tr}>
+                  <td style={styles.td}>{pago.contrato?.reserva?.PROPIEDADES?.titulo}</td>
+                  <td style={styles.td}>{pago.contrato?.reserva?.INQUILINOS?.nombre} {pago.contrato?.reserva?.INQUILINOS?.apellido}</td>
+                  <td style={styles.td}>L. {pago.monto}</td>
                   <td style={styles.td}>
-                    <strong>L. {formatoL(Number(p.monto) + Number(p.comision_inquilino || 0))}</strong>
-                    {Number(p.comision_inquilino) > 0 && (
+                    <strong>L. {formatoL(Number(pago.monto) + Number(pago.comision_inquilino || 0))}</strong>
+                    {Number(pago.comision_inquilino) > 0 && (
                       <span style={{ display: 'block', fontSize: '0.75rem', color: '#888' }}>
-                        incluye L. {formatoL(p.comision_inquilino)} de cargo de servicio
+                        incluye L. {formatoL(pago.comision_inquilino)} de cargo de servicio
                       </span>
                     )}
                   </td>
-                  <td style={styles.td}>{p.fecha_pago}</td>
+                  <td style={styles.td}>{pago.fecha_pago}</td>
                   <td style={styles.td}>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                       <button
-                        onClick={() => handleResolverPagoEfectivo(p, true)}
+                        onClick={() => handleResolverPagoEfectivo(pago, true)}
                         className="btn btn-exito btn-sm"
-                        disabled={procesandoPago === p.id_pago}
+                        disabled={procesandoPago === pago.id_pago}
                       >
-                        {procesandoPago === p.id_pago ? '...' : 'Confirmar recibido'}
+                        {procesandoPago === pago.id_pago ? '...' : 'Confirmar recibido'}
                       </button>
                       <button
-                        onClick={() => { setNotaRechazoPago(''); setPagoARechazar(p) }}
+                        onClick={() => { setNotaRechazoPago(''); setPagoARechazar(pago) }}
                         className="btn btn-peligro btn-sm"
-                        disabled={procesandoPago === p.id_pago}
+                        disabled={procesandoPago === pago.id_pago}
                       >
                         No lo recibí
                       </button>
@@ -862,7 +862,7 @@ function PanelAdmin() {
             <div>
               <h3 style={{ ...styles.seccionTitulo, margin: 0 }}>Historial de pagos</h3>
               <p style={styles.resumenPagosTexto}>
-                {pagosCompletados.length} pago(s) confirmado(s) · Total: L. {pagosCompletados.reduce((s, p) => s + parseFloat(p.monto), 0).toFixed(2)}
+                {pagosCompletados.length} pago(s) confirmado(s) · Total: L. {pagosCompletados.reduce((suma, pago) => suma + parseFloat(pago.monto), 0).toFixed(2)}
               </p>
               {(debeARentaFacil > 0 || rentaFacilLeDebe > 0) && (
                 <p style={styles.saldoPlataforma}>
@@ -891,42 +891,42 @@ function PanelAdmin() {
                 </tr>
               </thead>
               <tbody>
-                {pagosConDetalle.map(p => (
-                  <tr key={p.id_pago} style={styles.tr}>
-                    <td style={styles.td}>{p.contrato?.reserva?.PROPIEDADES?.titulo}</td>
-                    <td style={styles.td}>{p.contrato?.reserva?.INQUILINOS?.nombre} {p.contrato?.reserva?.INQUILINOS?.apellido}</td>
-                    <td style={styles.td}>L. {p.monto}</td>
+                {pagosConDetalle.map(pago => (
+                  <tr key={pago.id_pago} style={styles.tr}>
+                    <td style={styles.td}>{pago.contrato?.reserva?.PROPIEDADES?.titulo}</td>
+                    <td style={styles.td}>{pago.contrato?.reserva?.INQUILINOS?.nombre} {pago.contrato?.reserva?.INQUILINOS?.apellido}</td>
+                    <td style={styles.td}>L. {pago.monto}</td>
                     <td style={styles.td}>
-                      {p.estado === 'completado' && Number(p.comision_propietario) > 0 ? (
+                      {pago.estado === 'completado' && Number(pago.comision_propietario) > 0 ? (
                         <>
-                          <span style={{ display: 'block', color: '#c0392b' }}>− L. {formatoL(p.comision_propietario)}</span>
-                          <strong>L. {formatoL(Number(p.monto) - Number(p.comision_propietario))}</strong>
+                          <span style={{ display: 'block', color: '#c0392b' }}>− L. {formatoL(pago.comision_propietario)}</span>
+                          <strong>L. {formatoL(Number(pago.monto) - Number(pago.comision_propietario))}</strong>
                         </>
                       ) : '—'}
                     </td>
-                    <td style={styles.td}>{p.metodo_pago}</td>
-                    <td style={styles.td}>{p.fecha_pago}</td>
+                    <td style={styles.td}>{pago.metodo_pago}</td>
+                    <td style={styles.td}>{pago.fecha_pago}</td>
                     <td style={styles.td}>
                       <span style={{
                         ...styles.badge,
                         backgroundColor:
-                          p.estado === 'completado' ? '#28a745' :
-                          p.estado === 'pendiente' ? '#ffc107' : '#e94560'
+                          pago.estado === 'completado' ? '#28a745' :
+                          pago.estado === 'pendiente' ? '#ffc107' : '#e94560'
                       }}>
-                        {p.estado === 'completado' ? 'confirmado' : p.estado === 'fallido' ? 'rechazado' : p.estado}
+                        {pago.estado === 'completado' ? 'confirmado' : pago.estado === 'fallido' ? 'rechazado' : pago.estado}
                       </span>
                     </td>
                     <td style={styles.td}>
                       <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                        {p.referencia && p.referencia.startsWith('http') && (
-                          <a href={p.referencia} target="_blank" rel="noreferrer" className="btn btn-secundario btn-sm">
+                        {pago.referencia && pago.referencia.startsWith('http') && (
+                          <a href={pago.referencia} target="_blank" rel="noreferrer" className="btn btn-secundario btn-sm">
                             Ver comprobante
                           </a>
                         )}
-                        {p.estado === 'completado' && (
-                          <Link to={`/recibo/${p.id_pago}`} className="btn btn-suave btn-sm">Ver recibo</Link>
+                        {pago.estado === 'completado' && (
+                          <Link to={`/recibo/${pago.id_pago}`} className="btn btn-suave btn-sm">Ver recibo</Link>
                         )}
-                        {!(p.referencia && p.referencia.startsWith('http')) && p.estado !== 'completado' && '—'}
+                        {!(pago.referencia && pago.referencia.startsWith('http')) && pago.estado !== 'completado' && '—'}
                       </div>
                     </td>
                   </tr>
@@ -1120,40 +1120,40 @@ function PanelAdmin() {
               </tr>
             </thead>
             <tbody>
-              {propiedadesPropias.map(p => (
-                <tr key={p.id_propiedad} style={styles.tr}>
-                  <td style={styles.td}>{p.id_propiedad}</td>
-                  <td style={styles.td}>{p.titulo}</td>
-                  <td style={styles.td}>{p.tipo}</td>
-                  <td style={styles.td}>L. {p.precio_mensual}</td>
+              {propiedadesPropias.map(propiedad => (
+                <tr key={propiedad.id_propiedad} style={styles.tr}>
+                  <td style={styles.td}>{propiedad.id_propiedad}</td>
+                  <td style={styles.td}>{propiedad.titulo}</td>
+                  <td style={styles.td}>{propiedad.tipo}</td>
+                  <td style={styles.td}>L. {propiedad.precio_mensual}</td>
                   <td style={styles.td}>
                     <span style={{
                       ...styles.badge,
                       backgroundColor:
-                        p.estado === 'disponible' ? '#28a745' :
-                        p.estado === 'alquilado'  ? '#e94560' : '#ffc107'
+                        propiedad.estado === 'disponible' ? '#28a745' :
+                        propiedad.estado === 'alquilado'  ? '#e94560' : '#ffc107'
                     }}>
-                      {p.estado}
+                      {propiedad.estado}
                     </span>
                   </td>
-                  <td style={styles.td}>{p.habitaciones}</td>
-                  <td style={styles.td}>{p.banos}</td>
+                  <td style={styles.td}>{propiedad.habitaciones}</td>
+                  <td style={styles.td}>{propiedad.banos}</td>
                   <td style={styles.td}>
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                       <button
-                        onClick={() => handleAbrirEditar(p)}
+                        onClick={() => handleAbrirEditar(propiedad)}
                         className="btn btn-secundario btn-sm"
                       >
                         Editar
                       </button>
                       <button
-                        onClick={() => handleVerImagenes(p)}
+                        onClick={() => handleVerImagenes(propiedad)}
                         className="btn btn-secundario btn-sm"
                       >
                         Gestionar Imagenes
                       </button>
                       <button
-                        onClick={() => { setErrorEliminar(null); setPropiedadAEliminar(p) }}
+                        onClick={() => { setErrorEliminar(null); setPropiedadAEliminar(propiedad) }}
                         className="btn btn-peligro btn-sm"
                       >
                         Eliminar
@@ -1320,7 +1320,7 @@ function PanelAdmin() {
 
         {/* Modal de edición de propiedad */}
         {propiedadEditando && (() => {
-          const pendientes = reservasPendientes.filter(r => r.id_propiedad === propiedadEditando.id_propiedad).length
+          const pendientes = reservasPendientes.filter(reserva => reserva.id_propiedad === propiedadEditando.id_propiedad).length
           const precioCambio = parseFloat(formEdicion.precio_mensual) !== parseFloat(propiedadEditando.precio_mensual)
 
           return (
@@ -1389,7 +1389,7 @@ function PanelAdmin() {
                   <SelectorUbicacion
                     latitud={formEdicion.latitud}
                     longitud={formEdicion.longitud}
-                    onChange={({ latitud, longitud }) => setFormEdicion(f => ({ ...f, latitud, longitud }))}
+                    onChange={({ latitud, longitud }) => setFormEdicion(formActual => ({ ...formActual, latitud, longitud }))}
                     departamento={formEdicion.departamento}
                     municipio={formEdicion.municipio}
                     direccion={formEdicion.direccion}
@@ -1454,14 +1454,14 @@ function PanelAdmin() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div style={{ display: 'flex', gap: '0.4rem', justifyContent: 'center' }}>
-                  {[1, 2, 3, 4, 5].map(n => (
+                  {[1, 2, 3, 4, 5].map(estrella => (
                     <button
-                      key={n}
+                      key={estrella}
                       type="button"
-                      onClick={() => setPuntuacionCalificar(n)}
+                      onClick={() => setPuntuacionCalificar(estrella)}
                       style={{ background: 'none', border: 'none', fontSize: '2rem', color: '#ffc107', cursor: 'pointer', padding: 0 }}
                     >
-                      {n <= puntuacionCalificar ? '★' : '☆'}
+                      {estrella <= puntuacionCalificar ? '★' : '☆'}
                     </button>
                   ))}
                 </div>
