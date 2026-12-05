@@ -41,7 +41,7 @@ function Recentrar({ destino }) {
 }
 
 // Mapa donde el propietario ubica su propiedad con un pin.
-function SelectorUbicacion({ latitud, longitud, onChange, departamento, municipio, direccion }) {
+function SelectorUbicacion({ latitud, longitud, onChange, departamento, municipio, direccion, obligatorio = false }) {
   const [buscando, setBuscando] = useState(false)
   const [mensaje, setMensaje] = useState(null) // { tipo: 'ok' | 'aviso' | 'error', texto }
   const [destino, setDestino] = useState(null)
@@ -149,7 +149,9 @@ function SelectorUbicacion({ latitud, longitud, onChange, departamento, municipi
       <p style={styles.estado}>
         {posicion
           ? `Pin colocado: ${posicion[0].toFixed(6)}, ${posicion[1].toFixed(6)}`
-          : 'Aún no has colocado el pin. Si no lo colocas, intentaremos ubicar la dirección automáticamente y es posible que el mapa no aparezca.'}
+          : obligatorio
+            ? 'Aún no has colocado el pin. Es obligatorio para guardar la propiedad: haz clic en el mapa, busca la dirección o usa tu ubicación actual.'
+            : 'Aún no has colocado el pin. Si no lo colocas, intentaremos ubicar la dirección automáticamente y es posible que el mapa no aparezca.'}
       </p>
 
       {posicion && fueraDeHonduras(posicion[0], posicion[1]) && (
