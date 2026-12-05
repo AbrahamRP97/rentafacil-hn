@@ -9,6 +9,18 @@ export async function usuarioDelToken(req) {
   return data.user
 }
 
+// Buscan el perfil ligado al usuario de Supabase Auth. Devuelven { data, error }
+// tal cual para que cada ruta decida cómo manejar el error.
+export function buscarPropietarioPorAuth(authUserId, columnas = '*') {
+  return supabase
+    .from('propietarios').select(columnas).eq('auth_user_id', authUserId).maybeSingle()
+}
+
+export function buscarInquilinoPorAuth(authUserId, columnas = '*') {
+  return supabase
+    .from('inquilinos').select(columnas).eq('auth_user_id', authUserId).maybeSingle()
+}
+
 export async function soloAdmin(req, res, next) {
   const user = await usuarioDelToken(req)
   if (!user) return res.status(401).json({ error: 'Inicia sesión como administrador' })
