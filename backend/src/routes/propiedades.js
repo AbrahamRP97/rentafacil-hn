@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import supabase from '../db.js'
-import { usuarioDelToken } from '../utils/auth.js'
+import { usuarioDelToken, buscarPropietarioPorAuth } from '../utils/auth.js'
 
 const router = Router()
 
@@ -62,11 +62,7 @@ router.delete('/:id', async (req, res) => {
     if (errProp) return res.status(500).json({ error: errProp.message })
     if (!prop) return res.status(404).json({ error: 'Propiedad no encontrada' })
 
-    const { data: dueno } = await supabase
-      .from('propietarios')
-      .select('id_propietario')
-      .eq('auth_user_id', user.id)
-      .maybeSingle()
+    const { data: dueno } = await buscarPropietarioPorAuth(user.id, 'id_propietario')
     if (!dueno || dueno.id_propietario !== prop.id_propietario) {
       return res.status(403).json({ error: 'Solo el propietario puede eliminar esta propiedad' })
     }
