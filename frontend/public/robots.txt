@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin-plataforma
+Disallow: /mensajes
+Disallow: /mis-reservas
+Disallow: /mis-favoritos
+Disallow: /perfil
+Disallow: /recibo/
+Disallow: /contrato/
