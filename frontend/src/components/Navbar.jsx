@@ -55,9 +55,9 @@ function Navbar() {
     : <span style={styles.avatarIniciales}>{iniciales}</span>
 
   return (
-    <nav style={styles.nav}>
-      <Link to="/" style={styles.logo}>RentaFácil HN</Link>
-      <div style={styles.links}>
+    <nav className="navbar" style={styles.nav}>
+      <Link to="/" className="navbar-logo" style={styles.logo}>RentaFácil HN</Link>
+      <div className="navbar-links" style={styles.links}>
         <Link to="/" style={styles.link}>Inicio</Link>
         <Link to="/propiedades" style={styles.link}>Propiedades</Link>
 
