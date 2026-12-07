@@ -19,6 +19,7 @@ import preciosRouter        from './routes/precios.js'
 import perfilRouter         from './routes/perfil.js'
 import adminRouter          from './routes/admin.js'
 import favoritosRouter      from './routes/favoritos.js'
+import healthRouter         from './routes/health.js'
 
 dotenv.config()
 
@@ -43,6 +44,7 @@ app.use('/api/precios',       preciosRouter)
 app.use('/api/perfil',        perfilRouter)
 app.use('/api/admin',         adminRouter)
 app.use('/api/favoritos',     favoritosRouter)
+app.use('/api/health',        healthRouter)
 
 app.get('/', (req, res) => {
   res.json({ message: 'RentaFácil HN API funcionando ✅' })
