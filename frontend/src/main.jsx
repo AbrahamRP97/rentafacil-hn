@@ -20,6 +20,13 @@ import AdminPlataforma from './pages/AdminPlataforma'
 import RutaProtegida from './components/RutaProtegida'
 import './index.css'
 import './botones.css'
+import './responsive.css'
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
