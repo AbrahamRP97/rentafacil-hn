@@ -8,6 +8,12 @@ Producción:
 - Frontend: https://rentafacil-hn.vercel.app
 - Backend: https://rentafacil-hn-backend.onrender.com
 
+## Verificación del sitio
+
+- Healthcheck de la API: https://rentafacil-hn.vercel.app/api/health (Vercel lo reenvía a la API en Render y responde JSON con `status` y `timestamp`)
+- PWA instalable: `manifest.webmanifest`, service worker (`sw.js`) y página sin conexión (`offline.html`)
+- Código de verificación `LEARN-CAP-2E9002AF`: en este README, en la meta `verificacion` del sitio y en https://rentafacil-hn.vercel.app/verificacion.txt
+
 ## Problema
 
 Los propietarios pequeños manejan sus alquileres por WhatsApp o Facebook y llevan los cobros en cuaderno. No tienen respaldo de los pagos ni un registro claro de quién está al día.
