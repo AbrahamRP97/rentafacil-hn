@@ -1,0 +1,30 @@
+/* Ajustes para pantallas pequeñas. Los componentes usan estilos en línea,
+   por eso estas reglas llevan !important; en escritorio no se aplican. */
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap !important;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem !important;
+  }
+
+  .navbar-links {
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .navbar-logo {
+    font-size: 1.25rem !important;
+  }
+
+  .navbar-links {
+    gap: 0.5rem !important;
+  }
+}
