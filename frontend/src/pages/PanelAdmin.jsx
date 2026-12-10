@@ -719,8 +719,10 @@ function PanelAdmin() {
 
       {contratosConDetalle.length > 0 && (
         <div style={styles.seccion}>
-          <div
-            style={styles.resumenPagosHeader}
+          <button
+            type="button"
+            style={{ ...styles.resumenPagosHeader, ...styles.encabezadoBoton }}
+            aria-expanded={mostrarContratos}
             onClick={() => setMostrarContratos(!mostrarContratos)}
           >
             <div>
@@ -730,7 +732,7 @@ function PanelAdmin() {
               </p>
             </div>
             <span style={styles.flechaToggle}>{mostrarContratos ? '▲' : '▼'}</span>
-          </div>
+          </button>
 
           {mostrarContratos && (
             <table style={{ ...styles.tabla, marginTop: '1rem' }}>
@@ -863,8 +865,10 @@ function PanelAdmin() {
 
       {pagosConDetalle.length > 0 && (
         <div style={styles.seccion}>
-          <div
-            style={styles.resumenPagosHeader}
+          <button
+            type="button"
+            style={{ ...styles.resumenPagosHeader, ...styles.encabezadoBoton }}
+            aria-expanded={mostrarHistorialPagos}
             onClick={() => setMostrarHistorialPagos(!mostrarHistorialPagos)}
           >
             <div>
@@ -882,7 +886,7 @@ function PanelAdmin() {
               )}
             </div>
             <span style={styles.flechaToggle}>{mostrarHistorialPagos ? '▲' : '▼'}</span>
-          </div>
+          </button>
 
           {mostrarHistorialPagos && (
             <table style={{ ...styles.tabla, marginTop: '1rem' }}>
@@ -1623,6 +1627,15 @@ const styles = {
       justifyContent: 'space-between',
       alignItems: 'center',
       cursor: 'pointer'
+    },
+    encabezadoBoton: {
+      background: 'none',
+      border: 'none',
+      padding: 0,
+      width: '100%',
+      textAlign: 'left',
+      font: 'inherit',
+      color: 'inherit'
     },
     resumenPagosTexto: {
       margin: '0.3rem 0 0 0',
