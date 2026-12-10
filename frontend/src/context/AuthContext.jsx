@@ -1,7 +1,13 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { supabase } from '../services/supabaseClient'
+import { marcarSesionCookie, borrarSesionCookie } from '../utils/sesionCookie'
 
 const AuthContext = createContext()
+
+function sincronizarCookie(session) {
+  if (session) marcarSesionCookie()
+  else borrarSesionCookie()
+}
 
 // Convierte el usuario de Supabase Auth al formato que ya usa el resto de la app
 function mapUsuario(supabaseUser) {
@@ -24,12 +30,14 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
+      sincronizarCookie(data.session)
       setUsuario(mapUsuario(data.session?.user))
       setCargandoSesion(false)
     })
 
     // Escucha cambios de sesión (login, logout, refresh de token) en tiempo real
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      sincronizarCookie(session)
       setUsuario(mapUsuario(session?.user))
     })
 
@@ -57,6 +65,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     await supabase.auth.signOut()
+    borrarSesionCookie()
     setUsuario(null)
   }
 
