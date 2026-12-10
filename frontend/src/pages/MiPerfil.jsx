@@ -6,6 +6,14 @@ import { getMiPerfil, updateMiPerfil, subirFotoPerfil, quitarFotoPerfil } from '
 const MAX_FOTO_MB = 3
 const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp']
 
+// Equivalente a /^\S+@\S+\.\S+$/ sin backtracking
+function esCorreoValido(correo) {
+  if (/\s/.test(correo)) return false
+  const arroba = correo.indexOf('@', 1)
+  if (arroba === -1) return false
+  return correo.lastIndexOf('.', correo.length - 2) >= arroba + 2
+}
+
 function MiPerfil() {
   const { usuario } = useAuth()
   const inputFoto = useRef(null)
@@ -122,7 +130,7 @@ function MiPerfil() {
   const handleCambiarEmail = async () => {
     setMsgEmail(null)
     const correo = nuevoEmail.trim()
-    if (!/^\S+@\S+\.\S+$/.test(correo)) {
+    if (!esCorreoValido(correo)) {
       setMsgEmail({ tipo: 'error', texto: 'Escribe un correo válido' })
       return
     }
