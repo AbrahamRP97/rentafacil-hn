@@ -212,8 +212,8 @@ function PanelAdmin() {
       const reserva = pago.contrato?.reserva
       if (reserva) {
         const contenido = aceptar
-          ? `✅ El propietario confirmó tu pago en efectivo de L. ${parseFloat(pago.monto).toFixed(2)} por "${reserva.PROPIEDADES?.titulo}". Ya puedes ver tu recibo en "Mis reservas".`
-          : `❌ El propietario indicó que NO recibió tu pago en efectivo de L. ${parseFloat(pago.monto).toFixed(2)} por "${reserva.PROPIEDADES?.titulo}".${nota ? ` Motivo: ${nota}` : ''}`
+          ? `✅ El propietario confirmó tu pago en efectivo de L. ${Number.parseFloat(pago.monto).toFixed(2)} por "${reserva.PROPIEDADES?.titulo}". Ya puedes ver tu recibo en "Mis reservas".`
+          : `❌ El propietario indicó que NO recibió tu pago en efectivo de L. ${Number.parseFloat(pago.monto).toFixed(2)} por "${reserva.PROPIEDADES?.titulo}".${nota ? ` Motivo: ${nota}` : ''}`
         await enviarMensaje({
           id_propiedad: reserva.id_propiedad,
           id_propietario: reserva.PROPIEDADES?.id_propietario,
@@ -310,7 +310,7 @@ function PanelAdmin() {
       const instrucciones = checkinPorReserva[id_reserva]
       await aprobarReserva({
         id_reserva,
-        deposito: deposito ? parseFloat(deposito) : null,
+        deposito: deposito ? Number.parseFloat(deposito) : null,
         instrucciones_checkin: instrucciones || null
       })
 
@@ -444,8 +444,8 @@ function PanelAdmin() {
   const handleGuardarEdicion = async () => {
     setErrorEdicion(null)
 
-    const precio = parseFloat(formEdicion.precio_mensual)
-    const estanciaMinima = parseInt(formEdicion.estancia_minima_noches)
+    const precio = Number.parseFloat(formEdicion.precio_mensual)
+    const estanciaMinima = Number.parseInt(formEdicion.estancia_minima_noches)
 
     if (!formEdicion.titulo.trim()) {
       setErrorEdicion('El título es obligatorio')
@@ -502,9 +502,9 @@ function PanelAdmin() {
         descripcion: formEdicion.descripcion,
         tipo: formEdicion.tipo,
         precio_mensual: precio,
-        habitaciones: parseInt(formEdicion.habitaciones) || 1,
-        banos: parseInt(formEdicion.banos) || 1,
-        metros_cuadrados: parseFloat(formEdicion.metros_cuadrados) || null,
+        habitaciones: Number.parseInt(formEdicion.habitaciones) || 1,
+        banos: Number.parseInt(formEdicion.banos) || 1,
+        metros_cuadrados: Number.parseFloat(formEdicion.metros_cuadrados) || null,
         acepta_estadias_cortas: formEdicion.acepta_estadias_cortas,
         estancia_minima_noches: estanciaMinima
       })
@@ -537,7 +537,7 @@ function PanelAdmin() {
       return
     }
 
-    const estanciaMinima = parseInt(form.estancia_minima_noches)
+    const estanciaMinima = Number.parseInt(form.estancia_minima_noches)
     if (!estanciaMinima || estanciaMinima < 1) {
       setError('La estancia mínima debe ser de al menos 1 noche')
       return
@@ -564,10 +564,10 @@ function PanelAdmin() {
 
       const res = await createPropiedad({
         ...datosPropiedad,
-        precio_mensual:   parseFloat(form.precio_mensual),
-        habitaciones:     parseInt(form.habitaciones),
-        banos:            parseInt(form.banos),
-        metros_cuadrados: parseFloat(form.metros_cuadrados),
+        precio_mensual:   Number.parseFloat(form.precio_mensual),
+        habitaciones:     Number.parseInt(form.habitaciones),
+        banos:            Number.parseInt(form.banos),
+        metros_cuadrados: Number.parseFloat(form.metros_cuadrados),
         acepta_estadias_cortas: form.acepta_estadias_cortas,
         estancia_minima_noches: estanciaMinima,
         id_propietario:   propietarioActual.id_propietario,
@@ -870,7 +870,7 @@ function PanelAdmin() {
             <div>
               <h3 style={{ ...styles.seccionTitulo, margin: 0 }}>Historial de pagos</h3>
               <p style={styles.resumenPagosTexto}>
-                {pagosCompletados.length} pago(s) confirmado(s) · Total: L. {pagosCompletados.reduce((suma, pago) => suma + parseFloat(pago.monto), 0).toFixed(2)}
+                {pagosCompletados.length} pago(s) confirmado(s) · Total: L. {pagosCompletados.reduce((suma, pago) => suma + Number.parseFloat(pago.monto), 0).toFixed(2)}
               </p>
               {(debeARentaFacil > 0 || rentaFacilLeDebe > 0) && (
                 <p style={styles.saldoPlataforma}>
@@ -1333,7 +1333,7 @@ function PanelAdmin() {
         {/* Modal de edición de propiedad */}
         {propiedadEditando && (() => {
           const pendientes = reservasPendientes.filter(reserva => reserva.id_propiedad === propiedadEditando.id_propiedad).length
-          const precioCambio = parseFloat(formEdicion.precio_mensual) !== parseFloat(propiedadEditando.precio_mensual)
+          const precioCambio = Number.parseFloat(formEdicion.precio_mensual) !== Number.parseFloat(propiedadEditando.precio_mensual)
 
           return (
             <div style={styles.modalOverlay}>

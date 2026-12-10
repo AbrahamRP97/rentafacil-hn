@@ -16,7 +16,7 @@ async function buscarEnNominatim(consulta) {
   if (!respuesta.ok) throw new Error(`Nominatim respondió ${respuesta.status}`)
   const datos = await respuesta.json()
   if (!Array.isArray(datos) || datos.length === 0) return null
-  return { latitud: parseFloat(datos[0].lat), longitud: parseFloat(datos[0].lon) }
+  return { latitud: Number.parseFloat(datos[0].lat), longitud: Number.parseFloat(datos[0].lon) }
 }
 
 const vacio = (v) => v === undefined || v === null || v === ''

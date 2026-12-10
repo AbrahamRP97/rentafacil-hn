@@ -63,7 +63,7 @@ function DetallePropiedad() {
 
     getReservas()
       .then(res => {
-        setReservasPropiedad(res.data.filter(r => r.id_propiedad === parseInt(id)))
+        setReservasPropiedad(res.data.filter(r => r.id_propiedad === Number.parseInt(id)))
       })
       .catch(() => setReservasPropiedad([]))
   }, [id])
@@ -85,13 +85,13 @@ function DetallePropiedad() {
     return () => { cancelado = true }
   }, [usuario])
 
-  const esFavorito = usuario?.rol === 'inquilino' && idsFavoritos.has(parseInt(id))
+  const esFavorito = usuario?.rol === 'inquilino' && idsFavoritos.has(Number.parseInt(id))
 
   const handleCambiarFavorito = (valor) => {
     setIdsFavoritos(prev => {
       const nuevos = new Set(prev)
-      if (valor) nuevos.add(parseInt(id))
-      else nuevos.delete(parseInt(id))
+      if (valor) nuevos.add(Number.parseInt(id))
+      else nuevos.delete(Number.parseInt(id))
       return nuevos
     })
   }
@@ -109,7 +109,7 @@ function DetallePropiedad() {
 
     let cancelado = false
     setCotizando(true)
-    cotizarEstadia({ id_propiedad: parseInt(id), fecha_inicio, fecha_fin })
+    cotizarEstadia({ id_propiedad: Number.parseInt(id), fecha_inicio, fecha_fin })
       .then(res => { if (!cancelado) setCotizacion(res.data) })
       .catch(err => {
         if (!cancelado) {
@@ -166,7 +166,7 @@ function DetallePropiedad() {
     setEnviandoReserva(true)
     try {
       await createReserva({
-        id_propiedad: parseInt(id),
+        id_propiedad: Number.parseInt(id),
         id_inquilino: inquilinoActual.id_inquilino,
         fecha_inicio: formReserva.fecha_inicio,
         fecha_fin: formReserva.fecha_fin,
@@ -175,7 +175,7 @@ function DetallePropiedad() {
       setExitoReserva(true)
       setFormReserva({ fecha_inicio: '', fecha_fin: '' })
       const res = await getReservas()
-      setReservasPropiedad(res.data.filter(r => r.id_propiedad === parseInt(id)))
+      setReservasPropiedad(res.data.filter(r => r.id_propiedad === Number.parseInt(id)))
       setTimeout(() => setExitoReserva(false), 4000)
     } catch (err) {
       setErrorReserva('Error al enviar la solicitud de reserva. Intenta de nuevo.')
