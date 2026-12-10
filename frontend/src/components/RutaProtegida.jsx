@@ -2,7 +2,12 @@ import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 function RutaProtegida({ children, rol }) {
-  const { usuario } = useAuth()
+  const { usuario, cargandoSesion } = useAuth()
+
+  // Espera a que Supabase restaure la sesión antes de decidir si redirigir
+  if (cargandoSesion) {
+    return <p style={styles.mensaje}>Cargando...</p>
+  }
 
   if (!usuario) {
     return <Navigate to="/login" />
@@ -13,6 +18,14 @@ function RutaProtegida({ children, rol }) {
   }
 
   return children
+}
+
+const styles = {
+  mensaje: {
+    padding: '2rem',
+    textAlign: 'center',
+    color: '#888'
+  }
 }
 
 export default RutaProtegida
