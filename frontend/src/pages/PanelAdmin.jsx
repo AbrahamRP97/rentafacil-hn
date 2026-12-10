@@ -967,12 +967,12 @@ function PanelAdmin() {
 
             <div style={styles.fila}>
               <div style={styles.campo}>
-                <label style={styles.label}>Título *</label>
-                <input name="titulo" value={form.titulo} onChange={handleChange} placeholder="Apartamento en Tegucigalpa" style={styles.input} />
+                <label htmlFor="titulo" style={styles.label}>Título *</label>
+                <input id="titulo" name="titulo" value={form.titulo} onChange={handleChange} placeholder="Apartamento en Tegucigalpa" style={styles.input} />
               </div>
               <div style={styles.campo}>
-                <label style={styles.label}>Tipo *</label>
-                <select name="tipo" value={form.tipo} onChange={handleChange} style={styles.input}>
+                <label htmlFor="tipo" style={styles.label}>Tipo *</label>
+                <select id="tipo" name="tipo" value={form.tipo} onChange={handleChange} style={styles.input}>
                   <option value="apartamento">Apartamento</option>
                   <option value="casa">Casa</option>
                   <option value="local">Local comercial</option>
@@ -982,18 +982,18 @@ function PanelAdmin() {
             </div>
 
             <div style={styles.campo}>
-              <label style={styles.label}>Descripción</label>
-              <textarea name="descripcion" value={form.descripcion} onChange={handleChange} placeholder="Descripción de la propiedad..." style={styles.textarea} />
+              <label htmlFor="descripcion" style={styles.label}>Descripción</label>
+              <textarea id="descripcion" name="descripcion" value={form.descripcion} onChange={handleChange} placeholder="Descripción de la propiedad..." style={styles.textarea} />
             </div>
 
             <div style={styles.fila}>
               <div style={styles.campo}>
-                <label style={styles.label}>Renta mensual que deseas recibir (L.) *</label>
-                <input type="number" name="precio_mensual" value={form.precio_mensual} onChange={handleChange} placeholder="5000" style={styles.input} />
+                <label htmlFor="precioMensual" style={styles.label}>Renta mensual que deseas recibir (L.) *</label>
+                <input id="precioMensual" type="number" name="precio_mensual" value={form.precio_mensual} onChange={handleChange} placeholder="5000" style={styles.input} />
               </div>
               <div style={styles.campo}>
-                <label style={styles.label}>Estado *</label>
-                <select name="estado" value={form.estado} onChange={handleChange} style={styles.input}>
+                <label htmlFor="estado" style={styles.label}>Estado *</label>
+                <select id="estado" name="estado" value={form.estado} onChange={handleChange} style={styles.input}>
                   <option value="disponible">Disponible</option>
                   <option value="alquilado">Alquilado</option>
                   <option value="reservado">Reservado</option>
@@ -1019,40 +1019,40 @@ function PanelAdmin() {
                   <label htmlFor="aceptaCortas" style={styles.label}>Acepto estadías de menos de 28 noches</label>
                 </div>
                 <div style={styles.campo}>
-                  <label style={styles.label}>Estancia mínima (noches)</label>
-                  <input type="number" min="1" name="estancia_minima_noches" value={form.estancia_minima_noches} onChange={handleChange} style={styles.input} />
+                  <label htmlFor="estanciaMinima" style={styles.label}>Estancia mínima (noches)</label>
+                  <input id="estanciaMinima" type="number" min="1" name="estancia_minima_noches" value={form.estancia_minima_noches} onChange={handleChange} style={styles.input} />
                 </div>
               </div>
             </div>
 
             <div style={styles.fila}>
               <div style={styles.campo}>
-                <label style={styles.label}>Habitaciones</label>
-                <input type="number" name="habitaciones" value={form.habitaciones} onChange={handleChange} placeholder="2" style={styles.input} />
+                <label htmlFor="habitaciones" style={styles.label}>Habitaciones</label>
+                <input id="habitaciones" type="number" name="habitaciones" value={form.habitaciones} onChange={handleChange} placeholder="2" style={styles.input} />
               </div>
               <div style={styles.campo}>
-                <label style={styles.label}>Baños</label>
-                <input type="number" name="banos" value={form.banos} onChange={handleChange} placeholder="1" style={styles.input} />
+                <label htmlFor="banos" style={styles.label}>Baños</label>
+                <input id="banos" type="number" name="banos" value={form.banos} onChange={handleChange} placeholder="1" style={styles.input} />
               </div>
               <div style={styles.campo}>
-                <label style={styles.label}>Metros cuadrados</label>
-                <input type="number" name="metros_cuadrados" value={form.metros_cuadrados} onChange={handleChange} placeholder="75" style={styles.input} />
+                <label htmlFor="metrosCuadrados" style={styles.label}>Metros cuadrados</label>
+                <input id="metrosCuadrados" type="number" name="metros_cuadrados" value={form.metros_cuadrados} onChange={handleChange} placeholder="75" style={styles.input} />
               </div>
             </div>
 
             <div style={styles.fila}>
               <div style={styles.campo}>
-                <label style={styles.label}>Departamento *</label>
-                <input type="text" name="departamento" value={form.departamento} onChange={handleChange} placeholder="Cortés" style={styles.input} />
+                <label htmlFor="departamento" style={styles.label}>Departamento *</label>
+                <input id="departamento" type="text" name="departamento" value={form.departamento} onChange={handleChange} placeholder="Cortés" style={styles.input} />
               </div>
               <div style={styles.campo}>
-                <label style={styles.label}>Municipio *</label>
-                <input type="text" name="municipio" value={form.municipio} onChange={handleChange} placeholder="San Pedro Sula" style={styles.input} />
+                <label htmlFor="municipio" style={styles.label}>Municipio *</label>
+                <input id="municipio" type="text" name="municipio" value={form.municipio} onChange={handleChange} placeholder="San Pedro Sula" style={styles.input} />
               </div>
             </div>
             <div style={styles.campo}>
-              <label style={styles.label}>Dirección exacta *</label>
-              <input type="text" name="direccion" value={form.direccion} onChange={handleChange} placeholder="Colonia Trejo, calle principal, casa #12" style={styles.input} />
+              <label htmlFor="direccion" style={styles.label}>Dirección exacta *</label>
+              <input id="direccion" type="text" name="direccion" value={form.direccion} onChange={handleChange} placeholder="Colonia Trejo, calle principal, casa #12" style={styles.input} />
             </div>
 
             <div style={styles.campo}>
@@ -1074,8 +1074,9 @@ function PanelAdmin() {
             <div style={styles.agregarImagen}>
               <h4 style={{ margin: '0 0 1rem 0', color: '#1a1a2e' }}>Imágenes de la propiedad</h4>
               <div style={styles.campo}>
-                <label style={styles.label}>Selecciona una o varias fotos (PC o móvil)</label>
+                <label htmlFor="fotosNueva" style={styles.label}>Selecciona una o varias fotos (PC o móvil)</label>
                 <input
+                  id="fotosNueva"
                   type="file"
                   accept="image/*"
                   multiple
@@ -1266,8 +1267,9 @@ function PanelAdmin() {
               <div style={styles.agregarImagen}>
                 <h4 style={{ margin: '0 0 1rem 0', color: '#1a1a2e' }}>Agregar imágenes</h4>
                 <div style={styles.campo}>
-                  <label style={styles.label}>Selecciona una o varias fotos (PC o móvil) *</label>
+                  <label htmlFor="fotosAgregar" style={styles.label}>Selecciona una o varias fotos (PC o móvil) *</label>
                   <input
+                    id="fotosAgregar"
                     type="file"
                     accept="image/*"
                     multiple
@@ -1351,12 +1353,12 @@ function PanelAdmin() {
 
                 <div style={styles.fila}>
                   <div style={styles.campo}>
-                    <label style={styles.label}>Título *</label>
-                    <input name="titulo" value={formEdicion.titulo} onChange={handleCambioEdicion} style={styles.input} />
+                    <label htmlFor="tituloEdicion" style={styles.label}>Título *</label>
+                    <input id="tituloEdicion" name="titulo" value={formEdicion.titulo} onChange={handleCambioEdicion} style={styles.input} />
                   </div>
                   <div style={styles.campo}>
-                    <label style={styles.label}>Tipo</label>
-                    <select name="tipo" value={formEdicion.tipo} onChange={handleCambioEdicion} style={styles.input}>
+                    <label htmlFor="tipoEdicion" style={styles.label}>Tipo</label>
+                    <select id="tipoEdicion" name="tipo" value={formEdicion.tipo} onChange={handleCambioEdicion} style={styles.input}>
                       <option value="apartamento">Apartamento</option>
                       <option value="casa">Casa</option>
                       <option value="local">Local comercial</option>
@@ -1366,38 +1368,38 @@ function PanelAdmin() {
                 </div>
 
                 <div style={styles.campo}>
-                  <label style={styles.label}>Descripción</label>
-                  <textarea name="descripcion" value={formEdicion.descripcion} onChange={handleCambioEdicion} style={styles.textarea} />
+                  <label htmlFor="descripcionEdicion" style={styles.label}>Descripción</label>
+                  <textarea id="descripcionEdicion" name="descripcion" value={formEdicion.descripcion} onChange={handleCambioEdicion} style={styles.textarea} />
                 </div>
 
                 <div style={styles.fila}>
                   <div style={styles.campo}>
-                    <label style={styles.label}>Habitaciones</label>
-                    <input type="number" name="habitaciones" value={formEdicion.habitaciones} onChange={handleCambioEdicion} style={styles.input} />
+                    <label htmlFor="habitacionesEdicion" style={styles.label}>Habitaciones</label>
+                    <input id="habitacionesEdicion" type="number" name="habitaciones" value={formEdicion.habitaciones} onChange={handleCambioEdicion} style={styles.input} />
                   </div>
                   <div style={styles.campo}>
-                    <label style={styles.label}>Baños</label>
-                    <input type="number" name="banos" value={formEdicion.banos} onChange={handleCambioEdicion} style={styles.input} />
+                    <label htmlFor="banosEdicion" style={styles.label}>Baños</label>
+                    <input id="banosEdicion" type="number" name="banos" value={formEdicion.banos} onChange={handleCambioEdicion} style={styles.input} />
                   </div>
                   <div style={styles.campo}>
-                    <label style={styles.label}>Metros cuadrados</label>
-                    <input type="number" name="metros_cuadrados" value={formEdicion.metros_cuadrados} onChange={handleCambioEdicion} style={styles.input} />
+                    <label htmlFor="metrosCuadradosEdicion" style={styles.label}>Metros cuadrados</label>
+                    <input id="metrosCuadradosEdicion" type="number" name="metros_cuadrados" value={formEdicion.metros_cuadrados} onChange={handleCambioEdicion} style={styles.input} />
                   </div>
                 </div>
 
                 <div style={styles.fila}>
                   <div style={styles.campo}>
-                    <label style={styles.label}>Departamento *</label>
-                    <input name="departamento" value={formEdicion.departamento} onChange={handleCambioEdicion} style={styles.input} />
+                    <label htmlFor="departamentoEdicion" style={styles.label}>Departamento *</label>
+                    <input id="departamentoEdicion" name="departamento" value={formEdicion.departamento} onChange={handleCambioEdicion} style={styles.input} />
                   </div>
                   <div style={styles.campo}>
-                    <label style={styles.label}>Municipio *</label>
-                    <input name="municipio" value={formEdicion.municipio} onChange={handleCambioEdicion} style={styles.input} />
+                    <label htmlFor="municipioEdicion" style={styles.label}>Municipio *</label>
+                    <input id="municipioEdicion" name="municipio" value={formEdicion.municipio} onChange={handleCambioEdicion} style={styles.input} />
                   </div>
                 </div>
                 <div style={styles.campo}>
-                  <label style={styles.label}>Dirección exacta *</label>
-                  <input name="direccion" value={formEdicion.direccion} onChange={handleCambioEdicion} style={styles.input} />
+                  <label htmlFor="direccionEdicion" style={styles.label}>Dirección exacta *</label>
+                  <input id="direccionEdicion" name="direccion" value={formEdicion.direccion} onChange={handleCambioEdicion} style={styles.input} />
                 </div>
 
                 <div style={styles.campo}>
@@ -1413,8 +1415,8 @@ function PanelAdmin() {
                 </div>
 
                 <div style={styles.campo}>
-                  <label style={styles.label}>Renta mensual que deseas recibir (L.) *</label>
-                  <input type="number" name="precio_mensual" value={formEdicion.precio_mensual} onChange={handleCambioEdicion} style={styles.input} />
+                  <label htmlFor="precioMensualEdicion" style={styles.label}>Renta mensual que deseas recibir (L.) *</label>
+                  <input id="precioMensualEdicion" type="number" name="precio_mensual" value={formEdicion.precio_mensual} onChange={handleCambioEdicion} style={styles.input} />
                 </div>
 
                 {precioCambio && (
@@ -1438,8 +1440,8 @@ function PanelAdmin() {
                       <label htmlFor="aceptaCortasEdicion" style={styles.label}>Acepto estadías de menos de 28 noches</label>
                     </div>
                     <div style={styles.campo}>
-                      <label style={styles.label}>Estancia mínima (noches)</label>
-                      <input type="number" min="1" name="estancia_minima_noches" value={formEdicion.estancia_minima_noches} onChange={handleCambioEdicion} style={styles.input} />
+                      <label htmlFor="estanciaMinimaEdicion" style={styles.label}>Estancia mínima (noches)</label>
+                      <input id="estanciaMinimaEdicion" type="number" min="1" name="estancia_minima_noches" value={formEdicion.estancia_minima_noches} onChange={handleCambioEdicion} style={styles.input} />
                     </div>
                   </div>
                 </div>
