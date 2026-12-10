@@ -1,4 +1,30 @@
 {
+  "redirects": [
+    {
+      "source": "/(perfil|admin|admin-plataforma|mensajes|mis-reservas|mis-favoritos)",
+      "missing": [{ "type": "cookie", "key": "rf_sesion" }],
+      "destination": "/login",
+      "permanent": false
+    },
+    {
+      "source": "/mensajes/:id_propiedad/:id_otro",
+      "missing": [{ "type": "cookie", "key": "rf_sesion" }],
+      "destination": "/login",
+      "permanent": false
+    },
+    {
+      "source": "/recibo/:id_pago",
+      "missing": [{ "type": "cookie", "key": "rf_sesion" }],
+      "destination": "/login",
+      "permanent": false
+    },
+    {
+      "source": "/contrato/:id_contrato",
+      "missing": [{ "type": "cookie", "key": "rf_sesion" }],
+      "destination": "/login",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/api/health", "destination": "https://rentafacil-hn-backend.onrender.com/api/health" },
     { "source": "/(.*)", "destination": "/index.html" }
