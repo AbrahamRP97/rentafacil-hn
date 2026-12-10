@@ -75,9 +75,9 @@ function Propiedades() {
 
       if (filtroDepartamento !== 'todos' && p.UBICACIONES?.departamento !== filtroDepartamento) return false
 
-      if (precioMax && parseFloat(p.precio_mensual) > parseFloat(precioMax)) return false
+      if (precioMax && Number.parseFloat(p.precio_mensual) > Number.parseFloat(precioMax)) return false
 
-      if (habitacionesMin !== 'todos' && p.habitaciones < parseInt(habitacionesMin)) return false
+      if (habitacionesMin !== 'todos' && p.habitaciones < Number.parseInt(habitacionesMin)) return false
 
       return true
     })

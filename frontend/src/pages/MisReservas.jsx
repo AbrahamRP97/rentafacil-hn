@@ -98,7 +98,7 @@ function MisReservas() {
     const pagosDelContrato = contrato ? pagos.filter(pago => pago.id_contrato === contrato.id_contrato) : []
     const totalPagado = pagosDelContrato
       .filter(pago => pago.estado === 'completado')
-      .reduce((suma, pago) => suma + parseFloat(pago.monto), 0)
+      .reduce((suma, pago) => suma + Number.parseFloat(pago.monto), 0)
     return { ...reserva, contrato, pagosDelContrato, totalPagado }
   })
 
@@ -122,7 +122,7 @@ function MisReservas() {
       return
     }
 
-    const totalAEntregar = parseFloat(datosPago.monto) + calcularCargo(datosPago.monto, pctInquilino)
+    const totalAEntregar = Number.parseFloat(datosPago.monto) + calcularCargo(datosPago.monto, pctInquilino)
     if (datosPago.metodo_pago === 'efectivo' && totalAEntregar > LIMITE_EFECTIVO) {
       setError('El pago en efectivo no puede superar L. 10,000.00 en total (incluye el cargo de servicio). Para montos mayores usa transferencia o tarjeta.')
       return
@@ -135,7 +135,7 @@ function MisReservas() {
       if (datosPago.metodo_pago === 'tarjeta') {
         const res = await crearSesionPago({
           id_contrato,
-          monto: parseFloat(datosPago.monto),
+          monto: Number.parseFloat(datosPago.monto),
           titulo_propiedad: reserva.PROPIEDADES?.titulo
         })
         window.location.href = res.data.url
@@ -160,7 +160,7 @@ function MisReservas() {
 
       await registrarPago({
         id_contrato,
-        monto: parseFloat(datosPago.monto),
+        monto: Number.parseFloat(datosPago.monto),
         metodo_pago: datosPago.metodo_pago,
         referencia
       })
@@ -344,11 +344,11 @@ function MisReservas() {
                         />
                       )}
 
-                      {metodoSeleccionado && parseFloat(formPago[reserva.contrato.id_contrato]?.monto) > 0 && (
+                      {metodoSeleccionado && Number.parseFloat(formPago[reserva.contrato.id_contrato]?.monto) > 0 && (
                         <p style={styles.desglose}>
                           Se aplican <strong>L. {formatoL(formPago[reserva.contrato.id_contrato].monto)}</strong> a tu contrato
                           {pctInquilino > 0 && <> + cargo de servicio de RentaFácil ({pctInquilino}%): <strong>L. {formatoL(calcularCargo(formPago[reserva.contrato.id_contrato].monto, pctInquilino))}</strong></>}
-                          {' '}= <strong>Total a pagar: L. {formatoL(parseFloat(formPago[reserva.contrato.id_contrato].monto) + calcularCargo(formPago[reserva.contrato.id_contrato].monto, pctInquilino))}</strong>
+                          {' '}= <strong>Total a pagar: L. {formatoL(Number.parseFloat(formPago[reserva.contrato.id_contrato].monto) + calcularCargo(formPago[reserva.contrato.id_contrato].monto, pctInquilino))}</strong>
                         </p>
                       )}
 

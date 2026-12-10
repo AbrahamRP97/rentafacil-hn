@@ -20,7 +20,7 @@ function SimuladorPrecios({ precioMensual }) {
   const [cargando, setCargando] = useState(false)
 
   useEffect(() => {
-    const precio = parseFloat(precioMensual)
+    const precio = Number.parseFloat(precioMensual)
 
     if (!precio || precio <= 0) {
       setFilas([])
@@ -55,7 +55,7 @@ function SimuladorPrecios({ precioMensual }) {
     }
   }, [precioMensual])
 
-  if (!parseFloat(precioMensual) || parseFloat(precioMensual) <= 0) {
+  if (!Number.parseFloat(precioMensual) || Number.parseFloat(precioMensual) <= 0) {
     return (
       <p style={styles.vacio}>
         Escribe la renta mensual para ver cuánto cobrarías por cada duración de estadía.
