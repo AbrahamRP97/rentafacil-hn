@@ -1,0 +1,878 @@
+{
+    "motor": "postgres",
+    "tablas": [
+        {
+            "filas": 8,
+            "nombre": "calificaciones",
+            "indices": [
+                "calificaciones_pkey",
+                "uk_contrato_tipo_autor"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_calificacion"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_contrato"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(20)",
+                    "nombre": "tipo_autor"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "smallint",
+                    "nombre": "puntuacion"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "comentario"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "id_contrato",
+                    "referencia": "contratos.id_contrato"
+                }
+            ],
+            "politicas_rls": []
+        },
+        {
+            "filas": 1,
+            "nombre": "config_comisiones",
+            "indices": [
+                "config_comisiones_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(5,2)",
+                    "nombre": "pct_propietario"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(5,2)",
+                    "nombre": "pct_inquilino"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "updated_at"
+                }
+            ],
+            "relaciones": [],
+            "politicas_rls": []
+        },
+        {
+            "filas": 1,
+            "nombre": "config_precios",
+            "indices": [
+                "config_precios_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(4,2)",
+                    "nombre": "recargo_estadia_corta"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(4,2)",
+                    "nombre": "recargo_estadia_media"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "noches_estadia_media"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "noches_estadia_mensual"
+                }
+            ],
+            "relaciones": [],
+            "politicas_rls": []
+        },
+        {
+            "filas": 12,
+            "nombre": "contratos",
+            "indices": [
+                "contratos_pkey",
+                "uk_contratos_reserva"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_contrato"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_reserva"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_inicio"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_fin"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(10,2)",
+                    "nombre": "monto_mensual"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(10,2)",
+                    "nombre": "deposito"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(20)",
+                    "nombre": "estado"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "updated_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "terminos_aceptados"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "fecha_aceptacion"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "character varying(200)",
+                    "nombre": "nombre_firma"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "instrucciones_checkin"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "numeric(10,2)",
+                    "nombre": "monto_total"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "id_reserva",
+                    "referencia": "reservas.id_reserva"
+                }
+            ],
+            "politicas_rls": []
+        },
+        {
+            "filas": 0,
+            "nombre": "favoritos",
+            "indices": [
+                "favoritos_pkey",
+                "uk_favorito_inquilino_propiedad"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_favorito"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_inquilino"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_propiedad"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "fecha_creacion"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "id_inquilino",
+                    "referencia": "inquilinos.id_inquilino"
+                },
+                {
+                    "columna": "id_propiedad",
+                    "referencia": "propiedades.id_propiedad"
+                }
+            ],
+            "politicas_rls": []
+        },
+        {
+            "filas": 19,
+            "nombre": "imagenes_propiedad",
+            "indices": [
+                "imagenes_propiedad_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_imagen"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_propiedad"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(500)",
+                    "nombre": "url_imagen"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "es_portada"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "id_propiedad",
+                    "referencia": "propiedades.id_propiedad"
+                }
+            ],
+            "politicas_rls": []
+        },
+        {
+            "filas": 13,
+            "nombre": "inquilinos",
+            "indices": [
+                "inquilinos_auth_user_id_key",
+                "inquilinos_pkey",
+                "uk_inquilino_dni",
+                "uk_inquilino_email"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_inquilino"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(100)",
+                    "nombre": "nombre"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(100)",
+                    "nombre": "apellido"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(150)",
+                    "nombre": "email"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "character varying(20)",
+                    "nombre": "telefono"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(20)",
+                    "nombre": "dni"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "uuid",
+                    "nombre": "auth_user_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "foto_url"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "character varying(100)",
+                    "nombre": "ciudad"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "biografia"
+                }
+            ],
+            "relaciones": [],
+            "politicas_rls": []
+        },
+        {
+            "filas": 22,
+            "nombre": "mensajes",
+            "indices": [
+                "mensajes_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_mensaje"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_propiedad"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_propietario"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_inquilino"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(20)",
+                    "nombre": "remitente"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "text",
+                    "nombre": "contenido"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "leido"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "id_inquilino",
+                    "referencia": "inquilinos.id_inquilino"
+                },
+                {
+                    "columna": "id_propiedad",
+                    "referencia": "propiedades.id_propiedad"
+                },
+                {
+                    "columna": "id_propietario",
+                    "referencia": "propietarios.id_propietario"
+                }
+            ],
+            "politicas_rls": []
+        },
+        {
+            "filas": 16,
+            "nombre": "pagos",
+            "indices": [
+                "pagos_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_pago"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_contrato"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(10,2)",
+                    "nombre": "monto"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_pago"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(50)",
+                    "nombre": "metodo_pago"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(20)",
+                    "nombre": "estado"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "referencia"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "fecha_confirmacion"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "nota_resolucion"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(10,2)",
+                    "nombre": "comision_inquilino"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(10,2)",
+                    "nombre": "comision_propietario"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "liquidado"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "fecha_liquidacion"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "id_contrato",
+                    "referencia": "contratos.id_contrato"
+                }
+            ],
+            "politicas_rls": []
+        },
+        {
+            "filas": 14,
+            "nombre": "propiedades",
+            "indices": [
+                "propiedades_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_propiedad"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_propietario"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_ubicacion"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(200)",
+                    "nombre": "titulo"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "descripcion"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "numeric(10,2)",
+                    "nombre": "precio_mensual"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "habitaciones"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "banos"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "numeric(8,2)",
+                    "nombre": "metros_cuadrados"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(50)",
+                    "nombre": "tipo"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(20)",
+                    "nombre": "estado"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "acepta_estadias_cortas"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "estancia_minima_noches"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "boolean",
+                    "nombre": "archivada"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "id_propietario",
+                    "referencia": "propietarios.id_propietario"
+                },
+                {
+                    "columna": "id_ubicacion",
+                    "referencia": "ubicaciones.id_ubicacion"
+                }
+            ],
+            "politicas_rls": []
+        },
+        {
+            "filas": 11,
+            "nombre": "propietarios",
+            "indices": [
+                "propietarios_auth_user_id_key",
+                "propietarios_pkey",
+                "uk_propietario_dni",
+                "uk_propietario_email"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_propietario"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(100)",
+                    "nombre": "nombre"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(100)",
+                    "nombre": "apellido"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(150)",
+                    "nombre": "email"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "character varying(20)",
+                    "nombre": "telefono"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(20)",
+                    "nombre": "dni"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "uuid",
+                    "nombre": "auth_user_id"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "foto_url"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "character varying(100)",
+                    "nombre": "ciudad"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "text",
+                    "nombre": "biografia"
+                }
+            ],
+            "relaciones": [],
+            "politicas_rls": []
+        },
+        {
+            "filas": 17,
+            "nombre": "reservas",
+            "indices": [
+                "reservas_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_reserva"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_propiedad"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_inquilino"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_inicio"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "date",
+                    "nombre": "fecha_fin"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(20)",
+                    "nombre": "estado"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "timestamp with time zone",
+                    "nombre": "created_at"
+                }
+            ],
+            "relaciones": [
+                {
+                    "columna": "id_inquilino",
+                    "referencia": "inquilinos.id_inquilino"
+                },
+                {
+                    "columna": "id_propiedad",
+                    "referencia": "propiedades.id_propiedad"
+                }
+            ],
+            "politicas_rls": []
+        },
+        {
+            "filas": 12,
+            "nombre": "ubicaciones",
+            "indices": [
+                "ubicaciones_pkey"
+            ],
+            "columnas": [
+                {
+                    "pk": true,
+                    "nulo": false,
+                    "tipo": "integer",
+                    "nombre": "id_ubicacion"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(100)",
+                    "nombre": "departamento"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(100)",
+                    "nombre": "municipio"
+                },
+                {
+                    "pk": false,
+                    "nulo": false,
+                    "tipo": "character varying(255)",
+                    "nombre": "direccion"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "character varying(10)",
+                    "nombre": "codigo_postal"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "numeric(10,8)",
+                    "nombre": "latitud"
+                },
+                {
+                    "pk": false,
+                    "nulo": true,
+                    "tipo": "numeric(11,8)",
+                    "nombre": "longitud"
+                }
+            ],
+            "relaciones": [],
+            "politicas_rls": []
+        }
+    ],
+    "generado_at": "2026-12-10T02:20:24Z"
+}
