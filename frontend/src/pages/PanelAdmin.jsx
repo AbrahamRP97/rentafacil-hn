@@ -173,7 +173,7 @@ function PanelAdmin() {
   const handleVerImagenes = (propiedad) => {
     setPropiedadSeleccionada(propiedad)
     setMostrarImagenes(true)
-    cargarImagenes(propiedad.id_propiedad)
+    void cargarImagenes(propiedad.id_propiedad)
   }
 
   const handleAgregarImagenes = async () => {
@@ -195,7 +195,7 @@ function PanelAdmin() {
       )
       setArchivosImagen([])
       setEsPortada(false)
-      cargarImagenes(propiedadSeleccionada.id_propiedad)
+      void cargarImagenes(propiedadSeleccionada.id_propiedad)
     } catch {
       setError('Error al subir una o más imágenes')
     } finally {
@@ -257,7 +257,7 @@ function PanelAdmin() {
   const handleEliminarImagen = async (id_imagen) => {
     try {
       await deleteImagen(id_imagen)
-      cargarImagenes(propiedadSeleccionada.id_propiedad)
+      void cargarImagenes(propiedadSeleccionada.id_propiedad)
     } catch {
       setError('Error al eliminar la imagen')
     }
@@ -266,7 +266,7 @@ function PanelAdmin() {
   const handleMarcarPortada = async (id_imagen) => {
     try {
       await setImagenPortada(id_imagen)
-      cargarImagenes(propiedadSeleccionada.id_propiedad)
+      void cargarImagenes(propiedadSeleccionada.id_propiedad)
     } catch {
       setError('Error al marcar la imagen como portada')
     }

@@ -50,7 +50,7 @@ self.addEventListener('fetch', (event) => {
         return fetch(request).then((respuesta) => {
           if (respuesta.ok) {
             const copia = respuesta.clone()
-            self.caches.open(CACHE).then((cache) => cache.put(request, copia))
+            event.waitUntil(self.caches.open(CACHE).then((cache) => cache.put(request, copia)))
           }
           return respuesta
         })

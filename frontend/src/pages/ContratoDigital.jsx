@@ -40,7 +40,7 @@ function ContratoDigital() {
   }
 
   useEffect(() => {
-    cargarTodo()
+    void cargarTodo()
   }, [id_contrato])
 
   const handleFirmar = async () => {
@@ -61,7 +61,7 @@ function ContratoDigital() {
         fecha_aceptacion: new Date().toISOString(),
         nombre_firma: nombreFirma.trim()
       })
-      cargarTodo()
+      void cargarTodo()
     } catch (err) {
       setError('Error al firmar el contrato. Intenta de nuevo.')
     } finally {

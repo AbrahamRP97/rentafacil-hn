@@ -37,7 +37,7 @@ function Navbar() {
       }
     }
 
-    actualizarContador()
+    void actualizarContador()
     const intervalo = setInterval(actualizarContador, INTERVALO_ACTUALIZACION)
     return () => { cancelado = true; clearInterval(intervalo) }
   }, [usuario])
