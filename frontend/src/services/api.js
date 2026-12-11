@@ -5,8 +5,11 @@ const api = axios.create({
   baseURL: 'https://rentafacil-hn-backend.onrender.com/api'
 })
 
+// Ids enteros de la base: cualquier otro valor sale como NaN y el servidor lo rechaza como hoy
+const idEntero = (valor) => (/^\d+$/.test(String(valor)) ? Number(valor) : Number.NaN)
+
 export const getPropiedades = () => api.get('/propiedades')
-export const getPropiedad = (id) => api.get(`/propiedades/${encodeURIComponent(id)}`)
+export const getPropiedad = (id) => api.get(`/propiedades/${idEntero(id)}`)
 export const createPropiedad = (data) => api.post('/propiedades', data)
 export const updatePropiedad = (id, data) => api.put(`/propiedades/${encodeURIComponent(id)}`, data)
 export const deletePropiedad = async (id) => {
@@ -23,12 +26,12 @@ export const updateUbicacion = (id, data) => api.put(`/ubicaciones/${encodeURICo
 export const geocodificarDireccion = (data) => api.post('/ubicaciones/geocodificar', data)
 
 export const getPropietarios = () => api.get('/propietarios')
-export const getPropietario = (id) => api.get(`/propietarios/${encodeURIComponent(id)}`)
+export const getPropietario = (id) => api.get(`/propietarios/${idEntero(id)}`)
 export const createPropietario = (data) => api.post('/propietarios', data)
 export const getPropietarioPorAuth = (auth_user_id) => api.get(`/propietarios/auth/${encodeURIComponent(auth_user_id)}`)
 
 export const getInquilinos = () => api.get('/inquilinos')
-export const getInquilino = (id) => api.get(`/inquilinos/${encodeURIComponent(id)}`)
+export const getInquilino = (id) => api.get(`/inquilinos/${idEntero(id)}`)
 export const createInquilino = (data) => api.post('/inquilinos', data)
 export const getInquilinoPorAuth = (auth_user_id) => api.get(`/inquilinos/auth/${encodeURIComponent(auth_user_id)}`)
 
@@ -38,8 +41,8 @@ export const createReserva = (data) => api.post('/reservas', data)
 export const updateReserva = (id, data) => api.put(`/reservas/${encodeURIComponent(id)}`, data)
 
 export const getContratos = () => api.get('/contratos')
-export const getContrato = (id) => api.get(`/contratos/${encodeURIComponent(id)}`)
-export const updateContrato = (id, data) => api.put(`/contratos/${encodeURIComponent(id)}`, data)
+export const getContrato = (id) => api.get(`/contratos/${idEntero(id)}`)
+export const updateContrato = (id, data) => api.put(`/contratos/${idEntero(id)}`, data)
 
 export const getPagos = () => api.get('/pagos')
 export const getImagenes = (id_propiedad) => api.get(`/imagenes/${encodeURIComponent(id_propiedad)}`)
@@ -62,11 +65,11 @@ export const resolverPagoEfectivo = async (data) =>
 
 // Chat interno
 export const getConversacionesPropietario = (id_propietario) =>
-  api.get(`/mensajes/conversaciones/propietario/${encodeURIComponent(id_propietario)}`)
+  api.get(`/mensajes/conversaciones/propietario/${idEntero(id_propietario)}`)
 export const getConversacionesInquilino = (id_inquilino) =>
-  api.get(`/mensajes/conversaciones/inquilino/${encodeURIComponent(id_inquilino)}`)
+  api.get(`/mensajes/conversaciones/inquilino/${idEntero(id_inquilino)}`)
 export const getMensajesConversacion = (id_propiedad, id_propietario, id_inquilino) =>
-  api.get(`/mensajes/${encodeURIComponent(id_propiedad)}/${encodeURIComponent(id_propietario)}/${encodeURIComponent(id_inquilino)}`)
+  api.get(`/mensajes/${idEntero(id_propiedad)}/${idEntero(id_propietario)}/${idEntero(id_inquilino)}`)
 export const enviarMensaje = (data) => api.post('/mensajes', data)
 export const marcarMensajesLeidos = (data) => api.put('/mensajes/marcar-leido', data)
 
