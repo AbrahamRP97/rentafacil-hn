@@ -33,7 +33,7 @@ function AdminPlataforma() {
   }
 
   useEffect(() => {
-    if (usuario?.es_admin) cargar()
+    if (usuario?.es_admin) void cargar()
     else setCargando(false)
   }, [usuario])
 
@@ -51,7 +51,7 @@ function AdminPlataforma() {
         pct_inquilino: Number(pctInq)
       })
       avisar('Porcentajes actualizados. Se aplican a los pagos nuevos.')
-      cargar()
+      void cargar()
     } catch (e) {
       setError(e.response?.data?.error || 'No se pudieron guardar los porcentajes')
     } finally {
@@ -66,7 +66,7 @@ function AdminPlataforma() {
       const res = await adminLiquidar(aLiquidar.id_propietario)
       setALiquidar(null)
       avisar(`${res.data.liquidados} pago(s) marcados como liquidados`)
-      cargar()
+      void cargar()
     } catch (e) {
       setError(e.response?.data?.error || 'No se pudo liquidar')
     } finally {

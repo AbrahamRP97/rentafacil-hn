@@ -51,7 +51,7 @@ function ReciboPago() {
         if (!cancelado) setLoading(false)
       }
     }
-    cargar()
+    void cargar()
     return () => { cancelado = true }
   }, [id_pago])
 
