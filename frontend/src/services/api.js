@@ -6,50 +6,50 @@ const api = axios.create({
 })
 
 export const getPropiedades = () => api.get('/propiedades')
-export const getPropiedad = (id) => api.get(`/propiedades/${id}`)
+export const getPropiedad = (id) => api.get(`/propiedades/${encodeURIComponent(id)}`)
 export const createPropiedad = (data) => api.post('/propiedades', data)
-export const updatePropiedad = (id, data) => api.put(`/propiedades/${id}`, data)
+export const updatePropiedad = (id, data) => api.put(`/propiedades/${encodeURIComponent(id)}`, data)
 export const deletePropiedad = async (id) => {
   const { data } = await supabase.auth.getSession()
   const token = data?.session?.access_token
-  return api.delete(`/propiedades/${id}`, {
+  return api.delete(`/propiedades/${encodeURIComponent(id)}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {}
   })
 }
 
 export const getUbicaciones = () => api.get('/ubicaciones')
 export const createUbicacion = (data) => api.post('/ubicaciones', data)
-export const updateUbicacion = (id, data) => api.put(`/ubicaciones/${id}`, data)
+export const updateUbicacion = (id, data) => api.put(`/ubicaciones/${encodeURIComponent(id)}`, data)
 export const geocodificarDireccion = (data) => api.post('/ubicaciones/geocodificar', data)
 
 export const getPropietarios = () => api.get('/propietarios')
-export const getPropietario = (id) => api.get(`/propietarios/${id}`)
+export const getPropietario = (id) => api.get(`/propietarios/${encodeURIComponent(id)}`)
 export const createPropietario = (data) => api.post('/propietarios', data)
-export const getPropietarioPorAuth = (auth_user_id) => api.get(`/propietarios/auth/${auth_user_id}`)
+export const getPropietarioPorAuth = (auth_user_id) => api.get(`/propietarios/auth/${encodeURIComponent(auth_user_id)}`)
 
 export const getInquilinos = () => api.get('/inquilinos')
-export const getInquilino = (id) => api.get(`/inquilinos/${id}`)
+export const getInquilino = (id) => api.get(`/inquilinos/${encodeURIComponent(id)}`)
 export const createInquilino = (data) => api.post('/inquilinos', data)
-export const getInquilinoPorAuth = (auth_user_id) => api.get(`/inquilinos/auth/${auth_user_id}`)
+export const getInquilinoPorAuth = (auth_user_id) => api.get(`/inquilinos/auth/${encodeURIComponent(auth_user_id)}`)
 
 export const getReservas = () => api.get('/reservas')
-export const getReserva = (id) => api.get(`/reservas/${id}`)
+export const getReserva = (id) => api.get(`/reservas/${encodeURIComponent(id)}`)
 export const createReserva = (data) => api.post('/reservas', data)
-export const updateReserva = (id, data) => api.put(`/reservas/${id}`, data)
+export const updateReserva = (id, data) => api.put(`/reservas/${encodeURIComponent(id)}`, data)
 
 export const getContratos = () => api.get('/contratos')
-export const getContrato = (id) => api.get(`/contratos/${id}`)
-export const updateContrato = (id, data) => api.put(`/contratos/${id}`, data)
+export const getContrato = (id) => api.get(`/contratos/${encodeURIComponent(id)}`)
+export const updateContrato = (id, data) => api.put(`/contratos/${encodeURIComponent(id)}`, data)
 
 export const getPagos = () => api.get('/pagos')
-export const getImagenes = (id_propiedad) => api.get(`/imagenes/${id_propiedad}`)
+export const getImagenes = (id_propiedad) => api.get(`/imagenes/${encodeURIComponent(id_propiedad)}`)
 export const createImagen = (data) => api.post('/imagenes', data)
-export const deleteImagen = (id) => api.delete(`/imagenes/${id}`)
+export const deleteImagen = (id) => api.delete(`/imagenes/${encodeURIComponent(id)}`)
 export const uploadImagen = (formData) =>
   api.post('/imagenes/upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   })
-export const setImagenPortada = (id_imagen) => api.put(`/imagenes/${id_imagen}/portada`)
+export const setImagenPortada = (id_imagen) => api.put(`/imagenes/${encodeURIComponent(id_imagen)}/portada`)
 
 export const getCalificaciones = () => api.get('/calificaciones')
 export const createCalificacion = (data) => api.post('/calificaciones', data)
@@ -62,11 +62,11 @@ export const resolverPagoEfectivo = async (data) =>
 
 // Chat interno
 export const getConversacionesPropietario = (id_propietario) =>
-  api.get(`/mensajes/conversaciones/propietario/${id_propietario}`)
+  api.get(`/mensajes/conversaciones/propietario/${encodeURIComponent(id_propietario)}`)
 export const getConversacionesInquilino = (id_inquilino) =>
-  api.get(`/mensajes/conversaciones/inquilino/${id_inquilino}`)
+  api.get(`/mensajes/conversaciones/inquilino/${encodeURIComponent(id_inquilino)}`)
 export const getMensajesConversacion = (id_propiedad, id_propietario, id_inquilino) =>
-  api.get(`/mensajes/${id_propiedad}/${id_propietario}/${id_inquilino}`)
+  api.get(`/mensajes/${encodeURIComponent(id_propiedad)}/${encodeURIComponent(id_propietario)}/${encodeURIComponent(id_inquilino)}`)
 export const enviarMensaje = (data) => api.post('/mensajes', data)
 export const marcarMensajesLeidos = (data) => api.put('/mensajes/marcar-leido', data)
 
@@ -113,4 +113,4 @@ export const getFavoritos = async () => api.get('/favoritos', { headers: await a
 export const agregarFavorito = async (id_propiedad) =>
   api.post('/favoritos', { id_propiedad }, { headers: await authHeaders() })
 export const quitarFavorito = async (id_propiedad) =>
-  api.delete(`/favoritos/${id_propiedad}`, { headers: await authHeaders() })
+  api.delete(`/favoritos/${encodeURIComponent(id_propiedad)}`, { headers: await authHeaders() })
