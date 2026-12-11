@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RentaFácil HN — Presentación del producto</title>
+<meta name="description" content="RentaFácil HN: plataforma web para alquilar propiedades en Honduras, de la búsqueda al contrato y al pago.">
+<style>
+  :root { --negro:#111827; --texto:#1f2937; --gris:#4b5563; --claro:#f3f4f6; --borde:#d1d5db; --acento:#1e293b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--texto); line-height:1.65; background:#fff; }
+  header.portada { background:var(--negro); color:#fff; padding:3.5rem 1.25rem 3rem; text-align:center; }
+  header.portada h1 { margin:0 0 .75rem; font-size:clamp(2rem,6vw,3rem); color:#fff; }
+  header.portada p { margin:.25rem auto; max-width:44rem; font-size:1.2rem; color:#fff; }
+  .botones { margin-top:1.5rem; display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; }
+  .boton { display:inline-block; padding:.7rem 1.3rem; border-radius:.4rem; font-weight:700; text-decoration:none; }
+  .boton.primario { background:#fff; color:var(--negro); }
+  .boton.secundario { border:2px solid #fff; color:#fff; }
+  nav.indice { background:var(--claro); border-bottom:1px solid var(--borde); padding:.75rem 1rem; display:flex; flex-wrap:wrap; gap:.5rem 1.1rem; justify-content:center; font-size:.95rem; }
+  nav.indice a { color:var(--negro); text-decoration:underline; font-weight:600; }
+  main { max-width:56rem; margin:0 auto; padding:1rem 1.25rem 3rem; }
+  section { padding:2rem 0 1rem; border-bottom:1px solid var(--borde); }
+  section:last-of-type { border-bottom:none; }
+  h2 { font-size:1.7rem; margin:0 0 .75rem; color:var(--negro); }
+  h3 { margin:1.25rem 0 .4rem; color:var(--negro); }
+  p, li { color:var(--texto); }
+  a { color:var(--negro); }
+  ul, ol { padding-left:1.3rem; }
+  li { margin:.35rem 0; }
+  figure { margin:1.5rem 0; background:var(--claro); border:1px solid var(--borde); border-radius:.5rem; padding:1rem; }
+  figure svg { width:100%; height:auto; display:block; }
+  figcaption { font-size:.9rem; color:var(--gris); margin-top:.6rem; text-align:center; }
+  .tarjetas { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem; margin:1rem 0; }
+  .tarjeta { border:1px solid var(--borde); border-radius:.5rem; padding:1rem 1.1rem; background:var(--claro); }
+  .tarjeta h3 { margin-top:0; font-size:1.05rem; }
+  .tarjeta p { margin:0; color:var(--gris); }
+  table { width:100%; border-collapse:collapse; margin:1rem 0; font-size:.95rem; }
+  th, td { border:1px solid var(--borde); padding:.55rem .7rem; text-align:left; color:var(--texto); }
+  th { background:var(--negro); color:#fff; }
+  .codigo { font-family:ui-monospace,Consolas,monospace; background:var(--negro); color:#fff; padding:.6rem .9rem; border-radius:.4rem; display:inline-block; word-break:break-all; }
+  footer { background:var(--negro); color:#e5e7eb; text-align:center; padding:2rem 1rem; font-size:.95rem; }
+  footer a { color:#fff; }
+  @media (max-width:600px) { section { padding-top:1.5rem; } h2 { font-size:1.45rem; } }
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <h1>RentaFácil HN</h1>
+  <p>La plataforma web para alquilar propiedades en Honduras: buscar, reservar, firmar el contrato y pagar, todo en un solo lugar.</p>
+  <div class="botones">
+    <a class="boton primario" href="https://rentafacil-hn.vercel.app" target="_blank" rel="noopener">Abrir el producto en vivo</a>
+    <a class="boton secundario" href="https://github.com/AbrahamRP97/rentafacil-hn" target="_blank" rel="noopener">Ver el repositorio</a>
+  </div>
+</header>
+
+<nav class="indice" aria-label="Secciones">
+  <a href="#problema">Problema</a>
+  <a href="#solucion">Solución</a>
+  <a href="#funcionalidades">Funcionalidades</a>
+  <a href="#arquitectura">Arquitectura</a>
+  <a href="#tecnologias">Tecnologías</a>
+  <a href="#manual">Manual de uso</a>
+  <a href="#cliente">Cliente</a>
+  <a href="#autor">Autor</a>
+</nav>
+
+<main>
+
+<section id="problema">
+  <h2>El problema</h2>
+  <p>Alquilar una vivienda en Honduras sigue dependiendo de canales informales. Los anuncios están dispersos en grupos de redes sociales, mensajes reenviados y letreros en la calle. Quien busca casa no sabe si el anuncio sigue vigente, si el precio es el real ni si el propietario es de fiar. Quien tiene una propiedad pierde tiempo respondiendo las mismas preguntas y coordinando visitas por varios chats.</p>
+  <p>Los acuerdos casi nunca quedan documentados con claridad. Los pagos se hacen en efectivo o por transferencia sin un recibo formal, y cuando hay un desacuerdo no existe un historial que lo resuelva. Para el inquilino esto significa riesgo de fraude y falta de transparencia. Para el propietario, morosidad y desorden administrativo.</p>
+  <figure>
+    <svg viewBox="0 0 640 190" role="img" aria-labelledby="t-problema">
+      <title id="t-problema">Antes: anuncios dispersos, chats, efectivo y sin historial</title>
+      <rect x="10" y="40" width="130" height="90" rx="10" fill="#e5e7eb" stroke="#6b7280"/>
+      <text x="75" y="80" text-anchor="middle" font-size="14" fill="#111827">Anuncios</text>
+      <text x="75" y="100" text-anchor="middle" font-size="14" fill="#111827">dispersos</text>
+      <rect x="170" y="40" width="130" height="90" rx="10" fill="#e5e7eb" stroke="#6b7280"/>
+      <text x="235" y="80" text-anchor="middle" font-size="14" fill="#111827">Chats</text>
+      <text x="235" y="100" text-anchor="middle" font-size="14" fill="#111827">sin orden</text>
+      <rect x="330" y="40" width="130" height="90" rx="10" fill="#e5e7eb" stroke="#6b7280"/>
+      <text x="395" y="80" text-anchor="middle" font-size="14" fill="#111827">Pagos sin</text>
+      <text x="395" y="100" text-anchor="middle" font-size="14" fill="#111827">recibo</text>
+      <rect x="490" y="40" width="130" height="90" rx="10" fill="#e5e7eb" stroke="#6b7280"/>
+      <text x="555" y="80" text-anchor="middle" font-size="14" fill="#111827">Acuerdos sin</text>
+      <text x="555" y="100" text-anchor="middle" font-size="14" fill="#111827">contrato</text>
+      <text x="320" y="170" text-anchor="middle" font-size="14" fill="#4b5563">Resultado: desconfianza, fraude y tiempo perdido</text>
+    </svg>
+    <figcaption>Figura 1. El proceso informal de alquiler: cuatro puntos de dolor desconectados.</figcaption>
+  </figure>
+</section>
+
+<section id="solucion">
+  <h2>La solución</h2>
+  <p>RentaFácil HN reúne en una sola aplicación web todo el ciclo del alquiler. El inquilino encuentra propiedades verificables en un mapa, las compara, conversa con el propietario dentro de la plataforma, reserva, firma un contrato digital y paga en línea. El propietario publica sus propiedades, administra reservas y consulta sus ingresos y recibos desde un panel propio.</p>
+  <p>Cada paso deja registro: el mensaje, la reserva, el contrato y el pago quedan guardados y asociados a las dos partes. Eso construye confianza, reduce los conflictos y ahorra tiempo a ambos lados. Además, la aplicación se instala como PWA y sigue mostrando contenido aunque se pierda la conexión, algo valioso donde la señal no siempre es estable.</p>
+  <figure>
+    <svg viewBox="0 0 640 170" role="img" aria-labelledby="t-flujo">
+      <title id="t-flujo">Flujo de la solución: buscar, conversar, reservar, contrato y pago</title>
+      <defs><marker id="flecha" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker></defs>
+      <g font-size="13" text-anchor="middle" fill="#111827">
+        <rect x="8" y="50" width="104" height="60" rx="10" fill="#e5e7eb" stroke="#1f2937"/><text x="60" y="85">Buscar</text>
+        <rect x="134" y="50" width="104" height="60" rx="10" fill="#e5e7eb" stroke="#1f2937"/><text x="186" y="85">Conversar</text>
+        <rect x="260" y="50" width="104" height="60" rx="10" fill="#e5e7eb" stroke="#1f2937"/><text x="312" y="85">Reservar</text>
+        <rect x="386" y="50" width="104" height="60" rx="10" fill="#e5e7eb" stroke="#1f2937"/><text x="438" y="85">Contrato</text>
+        <rect x="512" y="50" width="120" height="60" rx="10" fill="#d1d5db" stroke="#111827"/><text x="572" y="85">Pagar y recibo</text>
+      </g>
+      <g stroke="#1f2937" stroke-width="2" marker-end="url(#flecha)">
+        <line x1="112" y1="80" x2="132" y2="80"/><line x1="238" y1="80" x2="258" y2="80"/>
+        <line x1="364" y1="80" x2="384" y2="80"/><line x1="490" y1="80" x2="510" y2="80"/>
+      </g>
+      <text x="320" y="150" text-anchor="middle" font-size="14" fill="#4b5563">Todo queda registrado y asociado al inquilino y al propietario</text>
+    </svg>
+    <figcaption>Figura 2. El ciclo completo del alquiler dentro de RentaFácil HN.</figcaption>
+  </figure>
+</section>
+
+<section id="funcionalidades">
+  <h2>Funcionalidades</h2>
+  <div class="tarjetas">
+    <div class="tarjeta"><h3>Catálogo y mapa</h3><p>Listado de propiedades con filtros y ubicación en un mapa interactivo para comparar zonas.</p></div>
+    <div class="tarjeta"><h3>Detalle y favoritos</h3><p>Ficha completa de cada propiedad y lista personal de favoritos para el inquilino.</p></div>
+    <div class="tarjeta"><h3>Mensajería</h3><p>Conversación directa entre inquilino y propietario, ligada a cada propiedad.</p></div>
+    <div class="tarjeta"><h3>Reservas</h3><p>Solicitud y seguimiento de reservas, con vista de «Mis reservas» para el inquilino.</p></div>
+    <div class="tarjeta"><h3>Contrato digital</h3><p>Contrato generado dentro de la plataforma, consultable por las dos partes.</p></div>
+    <div class="tarjeta"><h3>Pagos y recibos</h3><p>Pago en línea con Stripe y recibo descargable por cada transacción.</p></div>
+    <div class="tarjeta"><h3>Paneles por rol</h3><p>Panel del propietario y panel de administración de la plataforma, con acceso restringido por rol.</p></div>
+    <div class="tarjeta"><h3>Simulador de precios</h3><p>Herramienta para estimar el costo de un alquiler antes de decidir.</p></div>
+    <div class="tarjeta"><h3>PWA y modo sin conexión</h3><p>Instalable en el teléfono y con caché de contenido mediante service worker.</p></div>
+  </div>
+  <p>Nota de transparencia: el módulo de pagos funciona hoy en modo de pruebas de Stripe, por lo que no se mueve dinero real.</p>
+</section>
+
+<section id="arquitectura">
+  <h2>Arquitectura</h2>
+  <p>El sistema sigue una arquitectura de tres capas. El navegador del usuario carga una aplicación de una sola página (SPA) alojada en Vercel. Esa aplicación consulta una API REST en Node.js y Express desplegada en Render, que aplica las reglas de negocio y valida cada petición. La API, a su vez, usa Supabase como proveedor de base de datos PostgreSQL, autenticación y almacenamiento de imágenes, y Stripe para procesar los pagos.</p>
+  <p>El frontend y el backend se despliegan de forma independiente y automática cada vez que se integra código a la rama principal. Un pipeline de integración continua en GitHub Actions ejecuta las pruebas y el build antes de aceptar cambios.</p>
+  <figure>
+    <svg viewBox="0 0 640 290" role="img" aria-labelledby="t-arq">
+      <title id="t-arq">Arquitectura: navegador, Vercel, API en Render, Supabase y Stripe</title>
+      <defs><marker id="fl2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs>
+      <g font-size="13" text-anchor="middle" fill="#111827">
+        <rect x="20" y="105" width="120" height="70" rx="10" fill="#d1d5db" stroke="#1f2937"/><text x="80" y="136">Navegador</text><text x="80" y="154">(PWA)</text>
+        <rect x="190" y="105" width="130" height="70" rx="10" fill="#e5e7eb" stroke="#1f2937"/><text x="255" y="136">Frontend React</text><text x="255" y="154">Vercel</text>
+        <rect x="370" y="105" width="130" height="70" rx="10" fill="#e5e7eb" stroke="#1f2937"/><text x="435" y="136">API Node/Express</text><text x="435" y="154">Render</text>
+        <rect x="520" y="30" width="110" height="70" rx="10" fill="#d1d5db" stroke="#111827"/><text x="575" y="61">Supabase</text><text x="575" y="79">BD · Auth · Archivos</text>
+        <rect x="520" y="190" width="110" height="70" rx="10" fill="#e5e7eb" stroke="#6b7280"/><text x="575" y="221">Stripe</text><text x="575" y="239">Pagos</text>
+      </g>
+      <g stroke="#4b5563" stroke-width="2" marker-end="url(#fl2)" fill="none">
+        <line x1="140" y1="140" x2="188" y2="140"/><line x1="320" y1="140" x2="368" y2="140"/>
+        <line x1="500" y1="125" x2="540" y2="102"/><line x1="500" y1="158" x2="540" y2="188"/>
+      </g>
+      <text x="320" y="285" text-anchor="middle" font-size="12" fill="#4b5563">Despliegue automático desde la rama main · CI con GitHub Actions</text>
+    </svg>
+    <figcaption>Figura 3. Componentes del sistema y la dirección de las peticiones.</figcaption>
+  </figure>
+  <p>En seguridad, el frontend declara una política de seguridad de contenido (CSP), la API restringe los orígenes permitidos mediante CORS y los portales privados exigen una sesión antes de mostrarse.</p>
+</section>
+
+<section id="tecnologias">
+  <h2>Tecnologías</h2>
+  <table>
+    <thead><tr><th>Capa</th><th>Tecnología</th><th>Para qué se usa</th></tr></thead>
+    <tbody>
+      <tr><td>Frontend</td><td>React 19 y Vite</td><td>Interfaz de una sola página y empaquetado</td></tr>
+      <tr><td>Mapas</td><td>Leaflet</td><td>Ubicación interactiva de propiedades</td></tr>
+      <tr><td>Backend</td><td>Node.js y Express</td><td>API REST y reglas de negocio</td></tr>
+      <tr><td>Datos</td><td>Supabase (PostgreSQL)</td><td>Base de datos, autenticación y almacenamiento</td></tr>
+      <tr><td>Pagos</td><td>Stripe</td><td>Cobro en línea (modo de pruebas)</td></tr>
+      <tr><td>Alojamiento</td><td>Vercel y Render</td><td>Despliegue continuo del frontend y del backend</td></tr>
+      <tr><td>Calidad</td><td>Vitest, SonarCloud, GitHub Actions</td><td>Pruebas, análisis estático e integración continua</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <svg viewBox="0 0 640 230" role="img" aria-labelledby="t-cal">
+      <title id="t-cal">Indicadores de calidad: cobertura 91.48 %, 0 bugs, 0 vulnerabilidades, 15 pruebas</title>
+      <g font-size="14" fill="#111827">
+        <text x="20" y="40">Cobertura de pruebas</text>
+        <rect x="230" y="22" width="380" height="24" rx="6" fill="#e5e7eb"/>
+        <rect x="230" y="22" width="347.6" height="24" rx="6" fill="#111827"/>
+        <text x="590" y="40" text-anchor="end" fill="#fff" font-weight="700">91.48 %</text>
+        <text x="20" y="90">Bugs detectados</text>
+        <rect x="230" y="72" width="380" height="24" rx="6" fill="#e5e7eb"/>
+        <text x="240" y="90" fill="#111827" font-weight="700">0</text>
+        <text x="20" y="140">Vulnerabilidades</text>
+        <rect x="230" y="122" width="380" height="24" rx="6" fill="#e5e7eb"/>
+        <text x="240" y="140" fill="#111827" font-weight="700">0</text>
+        <text x="20" y="190">Pruebas automáticas</text>
+        <rect x="230" y="172" width="380" height="24" rx="6" fill="#e5e7eb"/>
+        <rect x="230" y="172" width="150" height="24" rx="6" fill="#1f2937"/>
+        <text x="372" y="190" text-anchor="end" fill="#fff" font-weight="700">15</text>
+      </g>
+    </svg>
+    <figcaption>Figura 4. Indicadores de calidad medidos con Vitest y SonarCloud.</figcaption>
+  </figure>
+</section>
+
+<section id="manual">
+  <h2>Manual de uso paso a paso</h2>
+  <h3>Para el inquilino</h3>
+  <ol>
+    <li>Entra a la plataforma y crea tu cuenta con tu correo, o inicia sesión si ya la tienes.</li>
+    <li>Abre la sección de propiedades y usa los filtros y el mapa para encontrar opciones.</li>
+    <li>Entra al detalle de la que te interese. Si quieres verla después, márcala como favorita.</li>
+    <li>Escribe al propietario desde la ficha para resolver tus dudas. La conversación queda en tu bandeja de mensajes.</li>
+    <li>Solicita la reserva y sigue su estado en «Mis reservas».</li>
+    <li>Revisa y consulta tu contrato digital cuando esté disponible.</li>
+    <li>Realiza el pago en línea y descarga tu recibo desde el historial.</li>
+  </ol>
+  <h3>Para el propietario</h3>
+  <ol>
+    <li>Inicia sesión con tu cuenta de propietario.</li>
+    <li>Publica tu propiedad con su descripción, precio, fotos y ubicación.</li>
+    <li>Responde los mensajes y revisa las reservas que llegan.</li>
+    <li>Consulta tus contratos, pagos e ingresos desde tu panel.</li>
+  </ol>
+  <p>Consejo: en el teléfono puedes instalar la aplicación desde el menú del navegador con la opción «Agregar a la pantalla de inicio».</p>
+</section>
+
+<section id="cliente">
+  <h2>Cliente</h2>
+  <p>El producto está pensado para dos grupos que hoy se coordinan de manera informal. El primero son los inquilinos: estudiantes, familias y profesionales de ciudades hondureñas que buscan vivienda y quieren información clara, trato directo y un pago respaldado por un recibo. El segundo son los propietarios y pequeños arrendadores, que necesitan publicar, responder y cobrar sin llevar todo en chats y cuadernos.</p>
+  <p>Un tercer actor es el administrador de la plataforma, que supervisa la actividad y los pagos desde un panel con acceso restringido. Como proyecto académico, el producto fue desarrollado para la clase de Ingeniería de Software II, con los criterios de calidad, seguridad e integración continua que se piden en un entorno profesional.</p>
+</section>
+
+<section id="autor">
+  <h2>Autor</h2>
+  <p><strong>Abraham Rivera</strong> — estudiante universitario y desarrollador principal de este proyecto, que trabajó junto a sus compañeros Rubén y Dennise. Cuenta de GitHub: <a href="https://github.com/AbrahamRP97" target="_blank" rel="noopener">AbrahamRP97</a>.</p>
+  <ul>
+    <li>Producto en vivo: <a href="https://rentafacil-hn.vercel.app" target="_blank" rel="noopener">rentafacil-hn.vercel.app</a></li>
+    <li>Repositorio: <a href="https://github.com/AbrahamRP97/rentafacil-hn" target="_blank" rel="noopener">github.com/AbrahamRP97/rentafacil-hn</a></li>
+  </ul>
+  <p>Código de verificación (prueba de autoría):</p>
+  <p><span class="codigo">LEARN-CAP-2E9002AF</span></p>
+</section>
+
+</main>
+
+<footer>
+  <p>RentaFácil HN · Ingeniería de Software II · <a href="https://github.com/AbrahamRP97/rentafacil-hn" target="_blank" rel="noopener">Repositorio</a> · <a href="https://rentafacil-hn.vercel.app" target="_blank" rel="noopener">Producto en vivo</a></p>
+</footer>
+
+</body>
+</html>
