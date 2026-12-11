@@ -1,0 +1,51 @@
+name: CI
+
+# Se ejecuta en cada push a main y en cada Pull Request hacia main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend (pruebas y build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # ESLint aún no se ejecuta en CI: arrastra 29 problemas anteriores a este
+      # pipeline (deuda técnica). Se agregará al limpiar esa línea base.
+      - name: Pruebas unitarias
+        run: npm test
+
+      - name: Build de producción
+        run: npm run build
+
+  backend:
+    name: Backend (sintaxis)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verificar sintaxis de los archivos del backend
+        run: find backend/src -name '*.js' -print0 | xargs -0 -n1 node --check
