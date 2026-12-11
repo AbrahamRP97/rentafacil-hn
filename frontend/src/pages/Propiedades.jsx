@@ -52,7 +52,7 @@ function Propiedades() {
     const unicos = new Set(
       propiedades.map(p => p.UBICACIONES?.departamento).filter(Boolean)
     )
-    return Array.from(unicos).sort()
+    return Array.from(unicos).sort((a, b) => a.localeCompare(b, 'es'))
   }, [propiedades])
 
   const propiedadesFiltradas = useMemo(() => {

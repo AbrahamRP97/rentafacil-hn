@@ -128,10 +128,10 @@ function ContratoDigital() {
             <p style={styles.etiquetaParte}>EL ARRENDADOR</p>
             <table style={styles.tablaDatos}>
               <tbody>
-                <tr><td style={styles.tdLabel}>Nombre completo</td><td>{propietarioInfo?.nombre} {propietarioInfo?.apellido}</td></tr>
-                <tr><td style={styles.tdLabel}>DNI</td><td>{propietarioInfo?.dni || 'No registrado'}</td></tr>
-                <tr><td style={styles.tdLabel}>Correo electrónico</td><td>{propietarioInfo?.email}</td></tr>
-                <tr><td style={styles.tdLabel}>Teléfono</td><td>{propietarioInfo?.telefono || 'No registrado'}</td></tr>
+                <tr><th scope="row" style={styles.thLabel}>Nombre completo</th><td>{propietarioInfo?.nombre} {propietarioInfo?.apellido}</td></tr>
+                <tr><th scope="row" style={styles.thLabel}>DNI</th><td>{propietarioInfo?.dni || 'No registrado'}</td></tr>
+                <tr><th scope="row" style={styles.thLabel}>Correo electrónico</th><td>{propietarioInfo?.email}</td></tr>
+                <tr><th scope="row" style={styles.thLabel}>Teléfono</th><td>{propietarioInfo?.telefono || 'No registrado'}</td></tr>
               </tbody>
             </table>
           </div>
@@ -140,10 +140,10 @@ function ContratoDigital() {
             <p style={styles.etiquetaParte}>EL ARRENDATARIO</p>
             <table style={styles.tablaDatos}>
               <tbody>
-                <tr><td style={styles.tdLabel}>Nombre completo</td><td>{inquilino?.nombre} {inquilino?.apellido}</td></tr>
-                <tr><td style={styles.tdLabel}>DNI</td><td>{inquilino?.dni || 'No registrado'}</td></tr>
-                <tr><td style={styles.tdLabel}>Correo electrónico</td><td>{inquilino?.email}</td></tr>
-                <tr><td style={styles.tdLabel}>Teléfono</td><td>{inquilino?.telefono || 'No registrado'}</td></tr>
+                <tr><th scope="row" style={styles.thLabel}>Nombre completo</th><td>{inquilino?.nombre} {inquilino?.apellido}</td></tr>
+                <tr><th scope="row" style={styles.thLabel}>DNI</th><td>{inquilino?.dni || 'No registrado'}</td></tr>
+                <tr><th scope="row" style={styles.thLabel}>Correo electrónico</th><td>{inquilino?.email}</td></tr>
+                <tr><th scope="row" style={styles.thLabel}>Teléfono</th><td>{inquilino?.telefono || 'No registrado'}</td></tr>
               </tbody>
             </table>
           </div>
@@ -162,10 +162,10 @@ function ContratoDigital() {
           )}
           <table style={styles.tablaDatos}>
             <tbody>
-              <tr><td style={styles.tdLabel}>Tipo de propiedad</td><td style={{ textTransform: 'capitalize' }}>{propiedad?.tipo}</td></tr>
-              <tr><td style={styles.tdLabel}>Habitaciones</td><td>{propiedad?.habitaciones}</td></tr>
-              <tr><td style={styles.tdLabel}>Baños</td><td>{propiedad?.banos}</td></tr>
-              <tr><td style={styles.tdLabel}>Metros cuadrados</td><td>{propiedad?.metros_cuadrados} m²</td></tr>
+              <tr><th scope="row" style={styles.thLabel}>Tipo de propiedad</th><td style={{ textTransform: 'capitalize' }}>{propiedad?.tipo}</td></tr>
+              <tr><th scope="row" style={styles.thLabel}>Habitaciones</th><td>{propiedad?.habitaciones}</td></tr>
+              <tr><th scope="row" style={styles.thLabel}>Baños</th><td>{propiedad?.banos}</td></tr>
+              <tr><th scope="row" style={styles.thLabel}>Metros cuadrados</th><td>{propiedad?.metros_cuadrados} m²</td></tr>
             </tbody>
           </table>
         </div>
@@ -185,12 +185,12 @@ function ContratoDigital() {
             <tbody>
               {contrato.monto_total != null && (
                 <>
-                  <tr><td style={styles.tdLabel}>Duración de la estadía</td><td>{nochesEstadia} noche(s)</td></tr>
-                  <tr><td style={styles.tdLabel}>Total de la estadía</td><td>L. {contrato.monto_total}</td></tr>
+                  <tr><th scope="row" style={styles.thLabel}>Duración de la estadía</th><td>{nochesEstadia} noche(s)</td></tr>
+                  <tr><th scope="row" style={styles.thLabel}>Total de la estadía</th><td>L. {contrato.monto_total}</td></tr>
                 </>
               )}
-              <tr><td style={styles.tdLabel}>Renta mensual de la propiedad</td><td>L. {contrato.monto_mensual}</td></tr>
-              <tr><td style={styles.tdLabel}>Depósito en garantía</td><td>L. {contrato.deposito}</td></tr>
+              <tr><th scope="row" style={styles.thLabel}>Renta mensual de la propiedad</th><td>L. {contrato.monto_mensual}</td></tr>
+              <tr><th scope="row" style={styles.thLabel}>Depósito en garantía</th><td>L. {contrato.deposito}</td></tr>
             </tbody>
           </table>
           <p style={styles.parrafoClausula}>
@@ -369,7 +369,8 @@ const styles = {
     borderCollapse: 'collapse',
     fontSize: '0.9rem'
   },
-  tdLabel: {
+  thLabel: {
+    textAlign: 'left',
     fontWeight: 'bold',
     padding: '0.35rem 0',
     width: '45%',
