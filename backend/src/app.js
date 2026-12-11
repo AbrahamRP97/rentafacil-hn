@@ -23,8 +23,18 @@ import healthRouter         from './routes/health.js'
 
 dotenv.config()
 
+const ORIGENES_PERMITIDOS = ['https://rentafacil-hn.vercel.app', 'http://localhost:5173']
+const PREVIEW_VERCEL = /^https:\/\/rentafacil-hn-[a-z0-9-]+-ceutec\.vercel\.app$/
+
 const app = express()
-app.use(cors())
+app.disable('x-powered-by')
+app.use(cors({
+  origin: (origin, callback) => {
+    // Sin Origin: curl, health checks de Render y llamadas servidor a servidor
+    const permitido = !origin || ORIGENES_PERMITIDOS.includes(origin) || PREVIEW_VERCEL.test(origin)
+    callback(null, permitido)
+  }
+}))
 app.use(express.json())
 
 app.use('/api/propietarios',   propietariosRouter)
