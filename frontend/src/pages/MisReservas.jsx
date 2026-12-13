@@ -59,22 +59,44 @@ function MisReservas() {
     const idContrato = searchParams.get('id_contrato')
 
     if (pago === 'exito' && sessionId && idContrato) {
-      verificarSesionPago({ session_id: sessionId })
-        .then(async (res) => {
+      const confirmarPagoTarjeta = async () => {
+        let res
+        try {
+          res = await verificarSesionPago({ session_id: sessionId })
+        } catch (err) {
+          const estado = err.response?.status
+          // Sin sesión, sin red o con el servidor caído se conserva la URL para reintentar al recargar
+          if (!estado || estado === 401 || estado >= 500) {
+            setError('No se pudo confirmar el pago con Stripe. Recarga la página para intentarlo de nuevo.')
+          } else {
+            setError(err.response.data?.error || 'No se pudo confirmar el pago con Stripe.')
+            setSearchParams({})
+          }
+          return
+        }
+
+        try {
           if (res.data.confirmado) {
-            await registrarPago({
-              id_contrato: idContrato,
-              monto: res.data.monto,
-              metodo_pago: 'tarjeta',
-              referencia: sessionId
-            })
+            // Respaldo: el backend anterior no registra el pago al verificar la sesión
+            if (!res.data.registrado) {
+              await registrarPago({
+                id_contrato: idContrato,
+                monto: res.data.monto,
+                metodo_pago: 'tarjeta',
+                referencia: sessionId
+              })
+            }
             setExito('Pago con tarjeta registrado correctamente')
             cargarDatos()
             setTimeout(() => setExito(null), 4000)
           }
-        })
-        .catch(() => setError('No se pudo confirmar el pago con Stripe.'))
-        .finally(() => setSearchParams({}))
+        } catch {
+          setError('Stripe confirmó el pago, pero no se pudo registrar. Contacta a soporte antes de volver a pagar.')
+        } finally {
+          setSearchParams({})
+        }
+      }
+      void confirmarPagoTarjeta()
     } else if (pago === 'cancelado') {
       setError('El pago con tarjeta fue cancelado.')
       setSearchParams({})
