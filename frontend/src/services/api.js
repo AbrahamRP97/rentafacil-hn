@@ -44,7 +44,7 @@ export const getContratos = () => api.get('/contratos')
 export const getContrato = (id) => api.get(`/contratos/${idEntero(id)}`)
 export const updateContrato = (id, data) => api.put(`/contratos/${idEntero(id)}`, data)
 
-export const getPagos = () => api.get('/pagos')
+export const getPagos = async () => api.get('/pagos', { headers: await authHeaders() })
 export const getImagenes = (id_propiedad) => api.get(`/imagenes/${encodeURIComponent(id_propiedad)}`)
 export const createImagen = (data) => api.post('/imagenes', data)
 export const deleteImagen = (id) => api.delete(`/imagenes/${encodeURIComponent(id)}`)
@@ -58,7 +58,8 @@ export const getCalificaciones = () => api.get('/calificaciones')
 export const createCalificacion = (data) => api.post('/calificaciones', data)
 
 export const aprobarReserva = (data) => api.post('/transacciones/aprobar-reserva', data)
-export const registrarPago = (data) => api.post('/transacciones/registrar-pago', data)
+export const registrarPago = async (data) =>
+  api.post('/transacciones/registrar-pago', data, { headers: await authHeaders() })
 export const cancelarContrato = (data) => api.post('/transacciones/cancelar-contrato', data)
 export const resolverPagoEfectivo = async (data) =>
   api.post('/transacciones/resolver-pago-efectivo', data, { headers: await authHeaders() })
@@ -80,8 +81,10 @@ export const subirComprobante = (formData) =>
   })
 
 // Pago con tarjeta (Stripe)
-export const crearSesionPago = (data) => api.post('/pagos-stripe/crear-sesion', data)
-export const verificarSesionPago = (data) => api.post('/pagos-stripe/verificar-sesion', data)
+export const crearSesionPago = async (data) =>
+  api.post('/pagos-stripe/crear-sesion', data, { headers: await authHeaders() })
+export const verificarSesionPago = async (data) =>
+  api.post('/pagos-stripe/verificar-sesion', data, { headers: await authHeaders() })
 
 // Cotización de precios dinámicos
 export const cotizarEstadia = (data) => api.post('/precios/cotizar', data)
