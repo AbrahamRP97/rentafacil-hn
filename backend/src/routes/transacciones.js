@@ -1,8 +1,12 @@
 import { Router } from 'express'
 import supabase from '../db.js'
-import { usuarioDelToken } from '../utils/auth.js'
+import { usuarioDelToken, buscarContratoDelInquilino } from '../utils/auth.js'
+import { fechaHonduras } from '../utils/fechas.js'
 
 const router = Router()
+
+// La tarjeta no entra aquí: ese pago lo registra pagosStripe.js cuando Stripe confirma el cobro
+const METODOS_MANUALES = ['efectivo', 'transferencia']
 
 router.get('/config-comisiones', async (req, res) => {
   const { data, error } = await supabase
@@ -32,36 +36,38 @@ router.post('/aprobar-reserva', async (req, res) => {
 })
 
 router.post('/registrar-pago', async (req, res) => {
-  const {
-    id_contrato,
-    monto,
-    metodo_pago,
-    fecha_pago = null,
-    referencia = null
-  } = req.body
+  try {
+    const user = await usuarioDelToken(req)
+    if (!user) return res.status(401).json({ error: 'Inicia sesión para registrar pagos' })
 
-  if (!id_contrato || !monto || !metodo_pago) {
-    return res.status(400).json({
-      error: 'id_contrato, monto y metodo_pago son obligatorios'
+    const { id_contrato, monto, metodo_pago, referencia = null } = req.body
+
+    if (!id_contrato || !monto || !metodo_pago) {
+      return res.status(400).json({
+        error: 'id_contrato, monto y metodo_pago son obligatorios'
+      })
+    }
+    if (!METODOS_MANUALES.includes(metodo_pago)) {
+      return res.status(400).json({ error: 'Aquí solo se registran pagos en efectivo o por transferencia' })
+    }
+
+    const contrato = await buscarContratoDelInquilino(user.id, id_contrato)
+    if (!contrato) {
+      return res.status(403).json({ error: 'Solo el inquilino de este contrato puede registrar pagos' })
+    }
+
+    const { data, error } = await supabase.rpc('fn_registrar_pago', {
+      p_id_contrato: contrato.id_contrato,
+      p_monto: Number(monto),
+      p_metodo_pago: metodo_pago,
+      p_referencia: referencia,
+      p_fecha_pago: fechaHonduras()
     })
+    if (error) return res.status(400).json({ error: error.message })
+    res.status(201).json(data[0])
+  } catch (e) {
+    res.status(500).json({ error: e.message })
   }
-
-  const parametros = {
-    p_id_contrato: Number(id_contrato),
-    p_monto: Number(monto),
-    p_metodo_pago: metodo_pago,
-    p_referencia: referencia
-  }
-
-  if (fecha_pago) parametros.p_fecha_pago = fecha_pago
-
-  const { data, error } = await supabase.rpc(
-    'fn_registrar_pago',
-    parametros
-  )
-
-  if (error) return res.status(400).json({ error: error.message })
-  res.status(201).json(data[0])
 })
 
 router.post('/resolver-pago-efectivo', async (req, res) => {

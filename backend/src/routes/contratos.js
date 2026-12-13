@@ -14,7 +14,7 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   const { data, error } = await supabase
     .from('contratos')
-    .select('*, RESERVAS:reservas(*), PAGOS:pagos(*), CALIFICACIONES:calificaciones(*)')
+    .select('*, RESERVAS:reservas(*), CALIFICACIONES:calificaciones(*)')
     .eq('id_contrato', req.params.id)
     .single()
   if (error) return res.status(404).json({ error: 'Contrato no encontrado' })
