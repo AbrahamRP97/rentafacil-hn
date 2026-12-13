@@ -16,6 +16,7 @@ import MisFavoritos from './pages/MisFavoritos'
 import ContratoDigital from './pages/ContratoDigital'
 import MiPerfil from './pages/MiPerfil'
 import ReciboPago from './pages/ReciboPago'
+import CompletarPerfil from './pages/CompletarPerfil'
 import AdminPlataforma from './pages/AdminPlataforma'
 import RutaProtegida from './components/RutaProtegida'
 import './index.css'
@@ -39,6 +40,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="/propiedades/:id" element={<DetallePropiedad />} />
           <Route path="/login"           element={<Login />} />
           <Route path="/registro"        element={<Registro />} />
+          <Route path="/completar-perfil" element={<CompletarPerfil />} />
           <Route path="/admin"           element={
             <RutaProtegida rol="anfitrion">
               <PanelAdmin />

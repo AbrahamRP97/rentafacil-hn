@@ -13,6 +13,10 @@ function RutaProtegida({ children, rol }) {
     return <Navigate to="/login" />
   }
 
+  if (usuario.perfil_pendiente) {
+    return <Navigate to="/completar-perfil" />
+  }
+
   if (rol && usuario.rol !== rol) {
     return <Navigate to="/" />
   }
