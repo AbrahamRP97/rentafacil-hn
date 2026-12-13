@@ -23,15 +23,17 @@ function Login() {
     }
 
     setCargando(true)
-    const { error: errorLogin } = await login(form.email, form.password)
+    const { error: errorLogin, perfilListo } = await login(form.email, form.password)
     setCargando(false)
 
     if (errorLogin) {
-      setError('Correo o contraseña incorrectos')
+      setError(errorLogin.includes('not confirmed')
+        ? 'Confirma tu correo antes de iniciar sesión. Revisa tu bandeja de entrada.'
+        : 'Correo o contraseña incorrectos')
       return
     }
 
-    navigate('/')
+    navigate(perfilListo ? '/' : '/completar-perfil')
   }
 
   return (

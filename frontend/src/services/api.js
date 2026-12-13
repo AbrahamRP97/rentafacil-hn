@@ -100,6 +100,21 @@ const authHeaders = async () => {
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 export const getMiPerfil = async () => api.get('/perfil', { headers: await authHeaders() })
+export const crearMiPerfil = async (datos, usuarioAuth) => {
+  const si404 = (err) => {
+    if (err.response?.status !== 404) throw err
+    return null
+  }
+
+  const creado = await api.post('/perfil', datos, { headers: await authHeaders() }).catch(si404)
+  if (creado) return creado
+
+  // Respaldo: el backend anterior no tiene POST /perfil y crea el perfil con el registro de siempre
+  const existente = await getMiPerfil().catch(si404)
+  if (existente) return existente
+  const crear = usuarioAuth.user_metadata?.rol === 'anfitrion' ? createPropietario : createInquilino
+  return crear({ ...datos, email: usuarioAuth.email, auth_user_id: usuarioAuth.id })
+}
 export const updateMiPerfil = async (datos) => api.put('/perfil', datos, { headers: await authHeaders() })
 export const subirFotoPerfil = async (archivo) => {
   const formData = new FormData()

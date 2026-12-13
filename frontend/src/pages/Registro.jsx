@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { createPropietario, createInquilino } from '../services/api'
 
 function Registro() {
   const [form, setForm] = useState({
@@ -15,7 +14,7 @@ function Registro() {
     rol: 'inquilino'
   })
   const [error, setError] = useState(null)
-  const [exito, setExito] = useState(false)
+  const [exito, setExito] = useState(null)
   const [cargando, setCargando] = useState(false)
   const { registrar } = useAuth()
   const navigate = useNavigate()
@@ -45,14 +44,15 @@ function Registro() {
 
     setCargando(true)
 
-    // Paso 1: crear el usuario en Supabase Auth
-    const { error: errorRegistro, data } = await registrar({
+    // El perfil de inquilino o propietario se crea en la primera sesión (ver services/perfil.js)
+    const { error: errorRegistro, haySesion, perfilListo } = await registrar({
       email: form.email,
       password: form.password,
       nombre: form.nombre,
       apellido: form.apellido,
       telefono: form.telefono,
-      rol: form.rol
+      rol: form.rol,
+      dni: form.dni.trim()
     })
 
     if (errorRegistro) {
@@ -63,31 +63,18 @@ function Registro() {
       return
     }
 
-    // Paso 2: crear el registro real en propietarios o inquilinos, ligado al usuario recién creado
-    try {
-      const datosPerfil = {
-        nombre: form.nombre,
-        apellido: form.apellido,
-        email: form.email,
-        telefono: form.telefono,
-        dni: form.dni,
-        auth_user_id: data.user.id
-      }
+    setCargando(false)
 
-      if (form.rol === 'anfitrion') {
-        await createPropietario(datosPerfil)
-      } else {
-        await createInquilino(datosPerfil)
-      }
-    } catch (err) {
-      setCargando(false)
-      setError('Tu cuenta se creó, pero hubo un error al guardar tu perfil. Contacta soporte o intenta iniciar sesión.')
+    if (!haySesion) {
+      setExito('Revisa tu correo para confirmar tu cuenta. Después podrás iniciar sesión.')
       return
     }
-
-    setCargando(false)
-    setExito(true)
-    setTimeout(() => navigate('/login'), 2000)
+    if (!perfilListo) {
+      navigate('/completar-perfil')
+      return
+    }
+    setExito('Cuenta creada exitosamente. Entrando...')
+    setTimeout(() => navigate('/'), 2000)
   }
 
   return (
@@ -99,7 +86,7 @@ function Registro() {
         {error && <p style={styles.error}>{error}</p>}
         {exito && (
           <p style={styles.exito}>
-            ✅ Cuenta creada exitosamente. Redirigiendo al login...
+            ✅ {exito}
           </p>
         )}
 
@@ -203,7 +190,7 @@ function Registro() {
             />
           </div>
 
-          <button onClick={handleSubmit} className="btn btn-primario btn-block" disabled={cargando}>
+          <button onClick={handleSubmit} className="btn btn-primario btn-block" disabled={cargando || Boolean(exito)}>
             {cargando ? 'Creando cuenta...' : 'Crear cuenta'}
           </button>
 
