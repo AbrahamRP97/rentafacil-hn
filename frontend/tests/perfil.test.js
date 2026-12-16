@@ -74,37 +74,15 @@ describe('asegurarPerfil', () => {
     auth.updateUser.mockResolvedValue({ data: {}, error: { message: 'falló' } })
     expect((await asegurarPerfil(usuario())).error).toMatch(/último paso/)
   })
-})
 
-describe('respaldo con el backend anterior', () => {
-  it.each([['inquilino', '/inquilinos'], ['anfitrion', '/propietarios']])(
-    'crea el perfil de %s en %s', async (rol, ruta) => {
-      http.post.mockRejectedValueOnce(fallo(404)).mockResolvedValueOnce({ data: {} })
-      http.get.mockRejectedValue(fallo(404, 'No se encontró tu perfil'))
-      expect((await asegurarPerfil(usuario({ rol }))).error).toBeNull()
-      expect(http.post.mock.calls[1]).toEqual([
-        ruta, { ...datos, email: 'ana@prueba.hn', auth_user_id: 'auth-1' }
-      ])
-      expect(auth.updateUser).toHaveBeenCalledTimes(1)
-    })
-
-  it('no lo vuelve a crear si ya existe', async () => {
-    http.post.mockRejectedValueOnce(fallo(404))
-    http.get.mockResolvedValue({ data: { rol: 'inquilino' } })
-    expect((await asegurarPerfil(usuario())).error).toBeNull()
-    expect(http.post).toHaveBeenCalledTimes(1)
-  })
-
-  it('no usa el respaldo con errores distintos de 404', async () => {
-    http.post.mockRejectedValue(fallo(500, 'error interno'))
-    expect((await asegurarPerfil(usuario())).error).toMatch(/Intenta de nuevo/)
-    expect(http.post).toHaveBeenCalledTimes(1)
-  })
-
-  it('traduce el DNI repetido que devuelve la base', async () => {
-    http.post.mockRejectedValueOnce(fallo(404))
-      .mockRejectedValueOnce(fallo(500, 'duplicate key value violates unique constraint "uk_inquilino_dni"'))
-    http.get.mockRejectedValue(fallo(404))
-    expect((await asegurarPerfil(usuario())).error).toBe('Ese DNI ya está registrado en otra cuenta.')
+  it.each([
+    [404, '<!DOCTYPE html><pre>Cannot POST /api/perfil</pre>'],
+    [500, { error: 'detalle interno' }]
+  ])('un %i se muestra como error y no intenta crear el perfil por otra vía', async (status, data) => {
+    http.post.mockRejectedValue(Object.assign(new Error('http'), { response: { status, data } }))
+    expect((await asegurarPerfil(usuario())).error).toBe('No se pudo crear tu perfil. Intenta de nuevo.')
+    expect(http.post.mock.calls).toEqual([['/perfil', datos, conToken]])
+    expect(http.get).not.toHaveBeenCalled()
+    expect(auth.updateUser).not.toHaveBeenCalled()
   })
 })
