@@ -27,7 +27,7 @@ function Registro() {
     e.preventDefault()
     setError(null)
 
-    if (!form.nombre || !form.apellido || !form.email || !form.dni || !form.password || !form.confirmarPassword) {
+    if (!form.nombre.trim() || !form.apellido.trim() || !form.email || !form.dni || !form.password || !form.confirmarPassword) {
       setError('Por favor completa todos los campos obligatorios')
       return
     }
@@ -48,8 +48,8 @@ function Registro() {
     const { error: errorRegistro, haySesion, perfilListo } = await registrar({
       email: form.email,
       password: form.password,
-      nombre: form.nombre,
-      apellido: form.apellido,
+      nombre: form.nombre.trim(),
+      apellido: form.apellido.trim(),
       telefono: form.telefono,
       rol: form.rol,
       dni: form.dni.trim()
