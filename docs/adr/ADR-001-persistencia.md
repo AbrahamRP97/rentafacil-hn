@@ -2,6 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-06 (documentada de forma retroactiva)
+- **Actualizada:** 2026-12-12 (RLS habilitado)
 
 ## Contexto
 
@@ -28,4 +29,4 @@ RentaFácil HN maneja datos relacionales, como propiedades, reservas, contratos 
 ### Negativas
 - Dependencia del proveedor: cambiar de Supabase implica reescribir el acceso a datos y migrar usuarios y archivos.
 - La lógica de negocio queda repartida entre funciones de la base y la API Express.
-- No se usa RLS, por lo que la autorización depende de la API.
+- RLS está habilitado en todas las tablas de `public`, sin políticas: la clave pública no accede a los datos. La API usa la clave secreta, que omite RLS, así que la autorización de cada usuario sigue dependiendo de la API.

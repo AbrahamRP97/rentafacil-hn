@@ -66,9 +66,11 @@ npm install
 Crea un archivo `.env` dentro de la carpeta `backend/` con las siguientes variables:
 SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
 
-SUPABASE_KEY=tu_clave_anon_publica
+SUPABASE_KEY=tu_clave_secreta
 
 PORT=3000
+
+(`SUPABASE_KEY` es la clave secreta de Supabase, `sb_secret_…`, y solo la usa el backend. La clave pública solo va en el frontend.)
 
 > ⚠️ Solicita las credenciales de Supabase a un integrante del equipo. Nunca se suben al repositorio.
 
