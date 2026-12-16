@@ -1,5 +1,7 @@
+// El perfil se crea en POST /api/perfil, con el usuario del token
 import { Router } from 'express'
 import supabase from '../db.js'
+import { soloAdmin } from '../utils/auth.js'
 
 const router = Router()
 
@@ -30,16 +32,7 @@ router.get('/:id', async (req, res) => {
   res.json(data)
 })
 
-router.post('/', async (req, res) => {
-  const { data, error } = await supabase
-    .from('inquilinos')
-    .insert([req.body])
-    .select()
-  if (error) return res.status(500).json({ error: error.message })
-  res.status(201).json(data[0])
-})
-
-router.put('/:id', async (req, res) => {
+router.put('/:id', soloAdmin, async (req, res) => {
   const { data, error } = await supabase
     .from('inquilinos')
     .update(req.body)
@@ -49,7 +42,7 @@ router.put('/:id', async (req, res) => {
   res.json(data[0])
 })
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', soloAdmin, async (req, res) => {
   const { error } = await supabase
     .from('inquilinos')
     .delete()

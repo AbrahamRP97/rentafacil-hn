@@ -6,6 +6,11 @@ const router = Router()
 
 export const SELECT = '*, UBICACIONES:ubicaciones(*), PROPIETARIOS:propietarios(*), IMAGENES_PROPIEDAD:imagenes_propiedad(*)'
 const BUCKET = 'imagenes-propiedades'
+// El dueño no cambia, archivar se hace vía DELETE y el estado lo actualiza la base al aprobar o cancelar
+const CAMPOS_EDITABLES = [
+  'id_ubicacion', 'titulo', 'descripcion', 'tipo', 'precio_mensual', 'habitaciones', 'banos',
+  'metros_cuadrados', 'acepta_estadias_cortas', 'estancia_minima_noches'
+]
 
 router.get('/', async (req, res) => {
   const { data, error } = await supabase
@@ -36,7 +41,13 @@ router.post('/', async (req, res) => {
 })
 
 router.put('/:id', async (req, res) => {
-  const { archivada, ...cambios } = req.body // archivar solo se hace vía DELETE
+  const cambios = Object.fromEntries(
+    CAMPOS_EDITABLES.filter(campo => req.body[campo] !== undefined).map(campo => [campo, req.body[campo]])
+  )
+  if (Object.keys(cambios).length === 0) {
+    return res.status(400).json({ error: 'No hay cambios para guardar' })
+  }
+
   const { data, error } = await supabase
     .from('propiedades')
     .update(cambios)
