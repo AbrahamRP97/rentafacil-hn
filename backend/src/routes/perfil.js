@@ -6,18 +6,27 @@ import { usuarioDelToken, buscarPropietarioPorAuth, buscarInquilinoPorAuth } fro
 const router = Router()
 const BUCKET = 'fotos-perfil'
 const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp']
+const FORMATO_TELEFONO = /^[0-9+\-\s()]{7,20}$/
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 3 * 1024 * 1024 } // 3 MB
 })
 
+// «Mi perfil» muestra este mensaje tal cual: el detalle técnico queda solo en el registro del servidor
+function errorConsulta(error) {
+  console.error('Error al consultar el perfil:', error.message)
+  return new Error('No se pudo consultar tu perfil. Intenta de nuevo en unos minutos.')
+}
+
 // Busca el perfil del usuario: primero como propietario y luego como inquilino
 async function buscarPerfil(user) {
-  const { data: prop } = await buscarPropietarioPorAuth(user.id)
+  const { data: prop, error: errorProp } = await buscarPropietarioPorAuth(user.id)
+  if (errorProp) throw errorConsulta(errorProp)
   if (prop) return { rol: 'anfitrion', tabla: 'propietarios', llave: 'id_propietario', perfil: prop }
 
-  const { data: inq } = await buscarInquilinoPorAuth(user.id)
+  const { data: inq, error: errorInq } = await buscarInquilinoPorAuth(user.id)
+  if (errorInq) throw errorConsulta(errorInq)
   if (inq) return { rol: 'inquilino', tabla: 'inquilinos', llave: 'id_inquilino', perfil: inq }
 
   return null
@@ -45,6 +54,59 @@ router.get('/', async (req, res) => {
   }
 })
 
+// POST /api/perfil — crea el perfil en la primera sesión de la cuenta.
+// El usuario y el correo salen del token y el rol, de los metadatos de la cuenta; nunca del cuerpo.
+router.post('/', async (req, res) => {
+  try {
+    const user = await usuarioDelToken(req)
+    if (!user) return res.status(401).json({ error: 'Inicia sesión para crear tu perfil' })
+
+    // Una cuenta tiene un solo perfil, aunque después cambie el rol en sus metadatos
+    const existente = await buscarPerfil(user)
+    if (existente) return res.json({ rol: existente.rol, perfil: existente.perfil })
+
+    const [nombre, apellido, telefono, dni] = ['nombre', 'apellido', 'telefono', 'dni']
+      .map(campo => String(req.body[campo] ?? '').trim())
+    if (!nombre || !apellido) return res.status(400).json({ error: 'El nombre y el apellido son obligatorios' })
+    if (!dni) return res.status(400).json({ error: 'El DNI es obligatorio' })
+    if (dni.length > 20) return res.status(400).json({ error: 'El DNI no puede tener más de 20 caracteres' })
+    if (telefono && !FORMATO_TELEFONO.test(telefono)) {
+      return res.status(400).json({ error: 'El teléfono solo puede tener números, espacios, + y -' })
+    }
+
+    const rol = user.user_metadata?.rol === 'anfitrion' ? 'anfitrion' : 'inquilino'
+    const { data, error } = await supabase
+      .from(rol === 'anfitrion' ? 'propietarios' : 'inquilinos')
+      .insert([{
+        nombre: nombre.slice(0, 100),
+        apellido: apellido.slice(0, 100),
+        telefono: telefono || null,
+        dni,
+        email: user.email,
+        auth_user_id: user.id
+      }])
+      .select()
+
+    if (error?.code === '23505') {
+      // Otra petición simultánea de la misma cuenta pudo crearlo primero
+      const creado = await buscarPerfil(user)
+      if (creado) return res.json({ rol: creado.rol, perfil: creado.perfil })
+
+      if (error.message.includes('_email')) {
+        return res.status(409).json({ error: 'Tu correo ya está en otro perfil. Contacta a soporte.' })
+      }
+      // Decisión consciente: este 409 revela que el DNI ya tiene cuenta. Se acepta porque el usuario
+      // necesita saberlo para corregirlo, y la ruta exige haber iniciado sesión.
+      return res.status(409).json({ error: 'Ese DNI ya está registrado en otra cuenta.' })
+    }
+    if (error) return res.status(500).json({ error: error.message })
+
+    res.status(201).json({ rol, perfil: data[0] })
+  } catch (e) {
+    res.status(500).json({ error: e.message })
+  }
+})
+
 // PUT /api/perfil — editar datos personales (solo campos permitidos)
 router.put('/', async (req, res) => {
   try {
@@ -67,10 +129,10 @@ router.put('/', async (req, res) => {
     }
     if (telefono !== undefined) {
       const tel = String(telefono).trim()
-      if (tel && !/^[0-9+\-\s()]{7,20}$/.test(tel)) {
+      if (tel && !FORMATO_TELEFONO.test(tel)) {
         return res.status(400).json({ error: 'El teléfono solo puede tener números, espacios, + y -' })
       }
-      cambios.telefono = tel
+      cambios.telefono = tel || null
     }
     if (ciudad !== undefined) cambios.ciudad = String(ciudad).trim().slice(0, 100)
     if (biografia !== undefined) cambios.biografia = String(biografia).trim().slice(0, 500)
