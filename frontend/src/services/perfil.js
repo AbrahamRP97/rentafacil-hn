@@ -7,8 +7,6 @@ function mensajeError(err) {
 
   if (!estado) return 'No se pudo conectar con el servidor. Intenta de nuevo.'
   if (estado === 401) return 'Tu sesión venció. Vuelve a iniciar sesión.'
-  // El backend anterior devuelve el error de la base tal cual
-  if (/uk_(inquilino|propietario)_dni/.test(detalle)) return 'Ese DNI ya está registrado en otra cuenta.'
   if (estado < 500 && detalle) return detalle
   return 'No se pudo crear tu perfil. Intenta de nuevo.'
 }
@@ -17,7 +15,7 @@ async function completarPerfil(usuarioAuth, correcciones) {
   const { nombre, apellido, telefono, dni } = { ...usuarioAuth.user_metadata, ...correcciones }
 
   try {
-    await crearMiPerfil({ nombre, apellido, telefono, dni }, usuarioAuth)
+    await crearMiPerfil({ nombre, apellido, telefono, dni })
   } catch (err) {
     return { error: mensajeError(err) }
   }

@@ -27,12 +27,10 @@ export const geocodificarDireccion = (data) => api.post('/ubicaciones/geocodific
 
 export const getPropietarios = () => api.get('/propietarios')
 export const getPropietario = (id) => api.get(`/propietarios/${idEntero(id)}`)
-export const createPropietario = (data) => api.post('/propietarios', data)
 export const getPropietarioPorAuth = (auth_user_id) => api.get(`/propietarios/auth/${encodeURIComponent(auth_user_id)}`)
 
 export const getInquilinos = () => api.get('/inquilinos')
 export const getInquilino = (id) => api.get(`/inquilinos/${idEntero(id)}`)
-export const createInquilino = (data) => api.post('/inquilinos', data)
 export const getInquilinoPorAuth = (auth_user_id) => api.get(`/inquilinos/auth/${encodeURIComponent(auth_user_id)}`)
 
 export const getReservas = () => api.get('/reservas')
@@ -100,21 +98,7 @@ const authHeaders = async () => {
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 export const getMiPerfil = async () => api.get('/perfil', { headers: await authHeaders() })
-export const crearMiPerfil = async (datos, usuarioAuth) => {
-  const si404 = (err) => {
-    if (err.response?.status !== 404) throw err
-    return null
-  }
-
-  const creado = await api.post('/perfil', datos, { headers: await authHeaders() }).catch(si404)
-  if (creado) return creado
-
-  // Respaldo: el backend anterior no tiene POST /perfil y crea el perfil con el registro de siempre
-  const existente = await getMiPerfil().catch(si404)
-  if (existente) return existente
-  const crear = usuarioAuth.user_metadata?.rol === 'anfitrion' ? createPropietario : createInquilino
-  return crear({ ...datos, email: usuarioAuth.email, auth_user_id: usuarioAuth.id })
-}
+export const crearMiPerfil = async (datos) => api.post('/perfil', datos, { headers: await authHeaders() })
 export const updateMiPerfil = async (datos) => api.put('/perfil', datos, { headers: await authHeaders() })
 export const subirFotoPerfil = async (archivo) => {
   const formData = new FormData()
