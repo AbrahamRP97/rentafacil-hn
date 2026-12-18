@@ -1,8 +1,8 @@
 // Rutas que el frontend no usa: solo el administrador. Monta las rutas reales con Supabase
 // simulado; no lee .env ni sale a la red.
-import { test, describe, before, after, beforeEach, mock } from 'node:test'
+import { test, describe, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import express from 'express'
+import { simularBase, montarServidor } from './soporte/baseSimulada.js'
 
 const USUARIOS = {
   'token-ana': { id: 'auth-ana', email: 'ana@prueba.hn', user_metadata: { rol: 'inquilino' } },
@@ -58,58 +58,26 @@ function consulta(tabla) {
   return q
 }
 
-mock.module('../src/db.js', {
-  defaultExport: {
-    auth: {
-      getUser: async (token) => {
-        const user = USUARIOS[token]
-        return user ? { data: { user }, error: null } : { data: { user: null }, error: { message: 'token inválido' } }
-      }
-    },
-    from: consulta,
-    storage: {
-      from: (bucket) => {
-        accesos.push({ tabla: `storage:${bucket}`, accion: 'storage' })
-        return {}
-      }
+simularBase({
+  usuarios: USUARIOS,
+  from: consulta,
+  storage: {
+    from: (bucket) => {
+      accesos.push({ tabla: `storage:${bucket}`, accion: 'storage' })
+      return {}
     }
   }
 })
 
-const routers = {}
+// Las rutas se importan después de simular la base, para que reciban la simulada
+const rutas = {}
 for (const nombre of ['inquilinos', 'propietarios', 'ubicaciones', 'reservas', 'calificaciones', 'imagenes']) {
-  routers[nombre] = (await import(`../src/routes/${nombre}.js`)).default
+  rutas[`/${nombre}`] = (await import(`../src/routes/${nombre}.js`)).default
 }
 
-let servidor
-let base
-
-before(async () => {
-  const app = express()
-  app.use(express.json())
-  for (const [nombre, router] of Object.entries(routers)) app.use(`/${nombre}`, router)
-  await new Promise(listo => { servidor = app.listen(0, '127.0.0.1', listo) })
-  base = `http://127.0.0.1:${servidor.address().port}`
-})
-
-after(() => {
-  servidor.close()
-  servidor.closeAllConnections()
-})
+const pedir = montarServidor(rutas)
 
 beforeEach(reiniciar)
-
-async function pedir(metodo, ruta, { token, cuerpo } = {}) {
-  const res = await fetch(base + ruta, {
-    method: metodo,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {})
-    },
-    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo)
-  })
-  return { estado: res.status, datos: await res.json() }
-}
 
 const CERRADAS = [
   { metodo: 'GET', ruta: '/inquilinos', exito: 200, acceso: ['inquilinos', 'select'] },
