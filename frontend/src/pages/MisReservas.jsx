@@ -295,7 +295,7 @@ function MisReservas() {
                   <span style={{
                     ...styles.badge,
                     backgroundColor:
-                      reserva.estado === 'aprobada' ? '#28a745' :
+                      reserva.estado === 'aprobada' ? 'var(--rt-verde)' :
                       reserva.estado === 'pendiente' ? '#ffc107' :
                       'var(--rt-rojo)',
                     color: reserva.estado === 'pendiente' ? '#4a3a00' : 'white'
@@ -629,7 +629,7 @@ const styles = {
   },
   calificacionEnviada: {
     fontSize: '0.85rem',
-    color: '#28a745',
+    color: 'var(--rt-verde)',
     margin: '0.5rem 0'
   },
   formCalificar: {
@@ -676,7 +676,7 @@ const styles = {
   },
   exito: {
     backgroundColor: '#e0ffe0',
-    color: '#28a745',
+    color: 'var(--rt-verde)',
     padding: '0.8rem',
     borderRadius: '4px',
     textAlign: 'center',

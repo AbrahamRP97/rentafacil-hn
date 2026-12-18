@@ -193,7 +193,7 @@ const styles = {
     fontSize: '0.82rem',
     lineHeight: 1.5
   },
-  mensaje_ok: { backgroundColor: '#e0ffe0', color: '#1e7e34' },
+  mensaje_ok: { backgroundColor: '#e0ffe0', color: 'var(--rt-verde)' },
   mensaje_aviso: { backgroundColor: '#fff4e0', color: '#b26a00' },
   mensaje_error: { backgroundColor: '#ffe0e0', color: '#c0392b' },
   estado: {

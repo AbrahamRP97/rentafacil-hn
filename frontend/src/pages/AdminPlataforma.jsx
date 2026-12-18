@@ -210,7 +210,7 @@ function AdminPlataforma() {
                     <td style={styles.td}>L. {formatoL(p.comision_inquilino)}</td>
                     <td style={styles.td}>L. {formatoL(p.comision_propietario)}</td>
                     <td style={styles.td}>
-                      <span style={{ ...styles.badge, backgroundColor: p.liquidado ? '#28a745' : '#ffc107', color: p.liquidado ? 'white' : '#4a3a00' }}>
+                      <span style={{ ...styles.badge, backgroundColor: p.liquidado ? 'var(--rt-verde)' : '#ffc107', color: p.liquidado ? 'white' : '#4a3a00' }}>
                         {p.liquidado ? 'liquidado' : 'pendiente'}
                       </span>
                     </td>
@@ -268,10 +268,10 @@ const styles = {
   th: { textAlign: 'left', padding: '0.6rem', borderBottom: '2px solid #eee', color: '#555', whiteSpace: 'nowrap' },
   td: { padding: '0.6rem', borderBottom: '1px solid #f0f0f0', verticalAlign: 'top' },
   pequeno: { fontSize: '0.8rem', color: '#888' },
-  saldoPaga: { color: '#1f7a35', fontWeight: 'bold' },
+  saldoPaga: { color: 'var(--rt-verde)', fontWeight: 'bold' },
   saldoCobra: { color: '#c0392b', fontWeight: 'bold' },
   badge: { padding: '0.15rem 0.6rem', borderRadius: '10px', fontSize: '0.75rem', fontWeight: 'bold' },
-  exito: { backgroundColor: '#e6f6ea', color: '#1f7a35', padding: '0.8rem', borderRadius: '4px', fontSize: '0.9rem', margin: '0 0 1rem' },
+  exito: { backgroundColor: '#e6f6ea', color: 'var(--rt-verde)', padding: '0.8rem', borderRadius: '4px', fontSize: '0.9rem', margin: '0 0 1rem' },
   error: { backgroundColor: '#ffe0e0', color: '#c0392b', padding: '0.8rem', borderRadius: '4px', fontSize: '0.9rem', margin: '0 0 1rem' },
   modalOverlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
   modal: { backgroundColor: 'white', borderRadius: '8px', padding: '2rem', width: '90%', maxWidth: '480px', boxShadow: '0 4px 20px rgba(0,0,0,0.3)' },

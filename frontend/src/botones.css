@@ -36,8 +36,8 @@
 .btn-secundario:hover:not(:disabled) { background-color: var(--rt-tinta-hover); border-color: var(--rt-tinta-hover); }
 
 /* Confirmar / aprobar */
-.btn-exito { background-color: #28a745; border-color: #28a745; color: #fff; }
-.btn-exito:hover:not(:disabled) { background-color: #1f8a38; border-color: #1f8a38; }
+.btn-exito { background-color: var(--rt-verde); border-color: var(--rt-verde); color: #fff; }
+.btn-exito:hover:not(:disabled) { background-color: var(--rt-verde-hover); border-color: var(--rt-verde-hover); }
 
 /* Acciones destructivas: eliminar, rechazar, cancelar */
 .btn-peligro { background-color: #fff; border-color: var(--rt-rojo); color: var(--rt-rojo); }

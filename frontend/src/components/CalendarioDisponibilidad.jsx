@@ -74,7 +74,7 @@ function CalendarioDisponibilidad({ reservas }) {
       </div>
 
       <div style={styles.leyenda}>
-        <span style={styles.leyendaItem}><span style={{ ...styles.puntoLeyenda, backgroundColor: '#28a745' }} /> Disponible</span>
+        <span style={styles.leyendaItem}><span style={{ ...styles.puntoLeyenda, backgroundColor: 'var(--rt-verde)' }} /> Disponible</span>
         <span style={styles.leyendaItem}><span style={{ ...styles.puntoLeyenda, backgroundColor: 'var(--rt-rojo)' }} /> Ocupado / reservado</span>
       </div>
     </div>
@@ -120,7 +120,7 @@ const styles = {
   },
   disponible: {
     backgroundColor: '#e0ffe0',
-    color: '#28a745'
+    color: 'var(--rt-verde)'
   },
   ocupado: {
     backgroundColor: '#ffe0e0',
