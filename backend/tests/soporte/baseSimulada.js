@@ -28,6 +28,8 @@ export function montarServidor(rutas) {
 
   before(async () => {
     const app = express()
+    // Igual que app.js: no revela la versión de Express
+    app.disable('x-powered-by')
     app.use(express.json())
     for (const [prefijo, router] of Object.entries(rutas)) app.use(prefijo, router)
     await new Promise(listo => { servidor = app.listen(0, '127.0.0.1', listo) })
