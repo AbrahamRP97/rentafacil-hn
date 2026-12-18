@@ -370,7 +370,7 @@ function MisReservas() {
                       {metodoSeleccionado && Number.parseFloat(formPago[reserva.contrato.id_contrato]?.monto) > 0 && (
                         <p style={styles.desglose}>
                           Se aplican <strong>L. {formatoL(formPago[reserva.contrato.id_contrato].monto)}</strong> a tu contrato
-                          {pctInquilino > 0 && <> + cargo de servicio de RentaFácil ({pctInquilino}%): <strong>L. {formatoL(calcularCargo(formPago[reserva.contrato.id_contrato].monto, pctInquilino))}</strong></>}
+                          {pctInquilino > 0 && <> + cargo de servicio de RenTuani ({pctInquilino}%): <strong>L. {formatoL(calcularCargo(formPago[reserva.contrato.id_contrato].monto, pctInquilino))}</strong></>}
                           {' '}= <strong>Total a pagar: L. {formatoL(Number.parseFloat(formPago[reserva.contrato.id_contrato].monto) + calcularCargo(formPago[reserva.contrato.id_contrato].monto, pctInquilino))}</strong>
                         </p>
                       )}

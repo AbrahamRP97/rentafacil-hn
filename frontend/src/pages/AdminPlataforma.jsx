@@ -141,8 +141,8 @@ function AdminPlataforma() {
               <thead>
                 <tr>
                   <th style={styles.th}>Propietario</th>
-                  <th style={styles.th}>Debe a RentaFácil</th>
-                  <th style={styles.th}>RentaFácil le debe</th>
+                  <th style={styles.th}>Debe a RenTuani</th>
+                  <th style={styles.th}>RenTuani le debe</th>
                   <th style={styles.th}>Saldo</th>
                   <th style={styles.th}>Pagos</th>
                   <th style={styles.th}></th>

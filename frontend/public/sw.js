@@ -1,7 +1,7 @@
-// Service worker mínimo de RentaFácil HN.
+// Service worker mínimo de RenTuani.
 // Navegación: red primero y, sin conexión, la página offline.
 // Solo se cachean assets estáticos del mismo origen; nunca /api ni otros dominios (Supabase, Render).
-const CACHE = 'rentafacil-v1'
+const CACHE = 'rentafacil-v2'
 const PRECACHE = [
   '/offline.html',
   '/manifest.webmanifest',

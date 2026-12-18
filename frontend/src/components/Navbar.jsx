@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getMiPerfilComo, getConversacionesPropietario, getConversacionesInquilino } from '../services/api'
+import LogoRenTuani from './LogoRenTuani'
 
 const INTERVALO_ACTUALIZACION = 15000 // 15 segundos
 
@@ -55,7 +56,9 @@ function Navbar() {
 
   return (
     <nav className="navbar" style={styles.nav}>
-      <Link to="/" className="navbar-logo" style={styles.logo}>RentaFácil HN</Link>
+      <Link to="/" className="navbar-logo" style={styles.logo} aria-label="RenTuani, inicio">
+        <LogoRenTuani />
+      </Link>
       <div className="navbar-links" style={styles.links}>
         <Link to="/" style={styles.link}>Inicio</Link>
         <Link to="/propiedades" style={styles.link}>Propiedades</Link>
@@ -117,8 +120,7 @@ const styles = {
   logo: {
     color: 'white',
     textDecoration: 'none',
-    fontSize: '1.5rem',
-    fontWeight: 'bold'
+    fontSize: '26px'
   },
   links: {
     display: 'flex',

@@ -40,7 +40,7 @@ function Login() {
     <div style={styles.container}>
       <div style={styles.card}>
         <h2 style={styles.titulo}>Iniciar Sesión</h2>
-        <p style={styles.subtitulo}>Bienvenido a RentaFácil HN</p>
+        <p style={styles.subtitulo}>Bienvenido a RenTuani</p>
 
         {error && <p style={styles.error}>{error}</p>}
 

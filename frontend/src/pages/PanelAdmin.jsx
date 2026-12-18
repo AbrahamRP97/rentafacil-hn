@@ -149,8 +149,8 @@ function PanelAdmin() {
   )
   const pagosCompletados = pagosConDetalle.filter(pago => pago.estado === 'completado')
 
-  // Saldo con RentaFácil: transferencia/efectivo -> el propietario cobró y debe las comisiones;
-  // tarjeta -> RentaFácil cobró y le debe al propietario (monto - su comisión)
+  // Saldo con RenTuani: transferencia/efectivo -> el propietario cobró y debe las comisiones;
+  // tarjeta -> RenTuani cobró y le debe al propietario (monto - su comisión)
   const pagosPorLiquidar = pagosCompletados.filter(
     pago => !pago.liquidado && (Number(pago.comision_inquilino) > 0 || Number(pago.comision_propietario) > 0)
   )
@@ -879,10 +879,10 @@ function PanelAdmin() {
               </p>
               {(debeARentaFacil > 0 || rentaFacilLeDebe > 0) && (
                 <p style={styles.saldoPlataforma}>
-                  Saldo con RentaFácil:
+                  Saldo con RenTuani:
                   {debeARentaFacil > 0 && <> debes <strong>L. {formatoL(debeARentaFacil)}</strong> en comisiones (transferencias y efectivo)</>}
                   {debeARentaFacil > 0 && rentaFacilLeDebe > 0 && ' ·'}
-                  {rentaFacilLeDebe > 0 && <> RentaFácil te debe <strong>L. {formatoL(rentaFacilLeDebe)}</strong> (pagos con tarjeta)</>}
+                  {rentaFacilLeDebe > 0 && <> RenTuani te debe <strong>L. {formatoL(rentaFacilLeDebe)}</strong> (pagos con tarjeta)</>}
                 </p>
               )}
             </div>
