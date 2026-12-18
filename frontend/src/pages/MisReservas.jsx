@@ -297,7 +297,8 @@ function MisReservas() {
                     backgroundColor:
                       reserva.estado === 'aprobada' ? '#28a745' :
                       reserva.estado === 'pendiente' ? '#ffc107' :
-                      'var(--rt-rojo)'
+                      'var(--rt-rojo)',
+                    color: reserva.estado === 'pendiente' ? '#4a3a00' : 'white'
                   }}>
                     {reserva.estado}
                   </span>
