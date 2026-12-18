@@ -111,7 +111,7 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '1rem 2rem',
-    backgroundColor: '#1a1a2e',
+    backgroundColor: 'var(--rt-tinta)',
     color: 'white'
   },
   logo: {
@@ -157,8 +157,8 @@ const styles = {
     width: '32px',
     height: '32px',
     borderRadius: '50%',
-    backgroundColor: '#e94560',
-    color: 'white',
+    backgroundColor: 'var(--rt-amarillo)',
+    color: 'var(--rt-tinta)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -167,8 +167,8 @@ const styles = {
     border: '2px solid white'
   },
   badge: {
-    backgroundColor: '#e94560',
-    color: 'white',
+    backgroundColor: 'var(--rt-amarillo)',
+    color: 'var(--rt-tinta)',
     borderRadius: '50%',
     minWidth: '20px',
     height: '20px',

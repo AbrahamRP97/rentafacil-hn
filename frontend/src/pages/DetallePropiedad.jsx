@@ -213,7 +213,7 @@ function DetallePropiedad() {
                   onClick={() => setImagenActiva(img.url_imagen)}
                   style={{
                     ...styles.miniatura,
-                    borderColor: img.url_imagen === imagenActiva ? '#e94560' : 'transparent'
+                    borderColor: img.url_imagen === imagenActiva ? 'var(--rt-amarillo)' : 'transparent'
                   }}
                   onError={(e) => { e.target.src = 'https://via.placeholder.com/100?text=Sin+imagen' }}
                 />
@@ -400,7 +400,7 @@ const styles = {
   volver: {
     display: 'inline-block',
     marginBottom: '1.5rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     textDecoration: 'none',
     fontWeight: 'bold'
   },
@@ -450,12 +450,12 @@ const styles = {
   },
   titulo: {
     fontSize: '1.8rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     marginBottom: '0.5rem'
   },
   precio: {
     fontSize: '1.5rem',
-    color: '#e94560',
+    color: 'var(--rt-tinta)',
     fontWeight: 'bold',
     marginBottom: '1.5rem'
   },
@@ -480,7 +480,7 @@ const styles = {
   },
   valor: {
     fontSize: '1rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     fontWeight: 'bold',
     textTransform: 'capitalize'
   },
@@ -497,8 +497,8 @@ const styles = {
     marginBottom: '1.5rem'
   },
   link: {
-    color: '#e94560',
-    textDecoration: 'none',
+    color: 'var(--rt-tinta)',
+    textDecoration: 'underline',
     fontWeight: 'bold'
   },
   seccionReserva: {
@@ -564,7 +564,7 @@ const styles = {
     justifyContent: 'space-between',
     fontSize: '1.1rem',
     fontWeight: 'bold',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     borderTop: '1px solid #ddd',
     paddingTop: '0.5rem'
   },
@@ -575,7 +575,7 @@ const styles = {
   },
   error: {
     backgroundColor: '#ffe0e0',
-    color: '#e94560',
+    color: 'var(--rt-rojo)',
     padding: '0.8rem',
     borderRadius: '4px',
     textAlign: 'center',

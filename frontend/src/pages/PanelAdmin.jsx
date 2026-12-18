@@ -762,7 +762,7 @@ function PanelAdmin() {
                     <td style={styles.td}>
                       <span style={{
                         ...styles.badge,
-                        backgroundColor: contrato.estado === 'activo' ? '#28a745' : contrato.estado === 'cancelado' ? '#e94560' : '#ffc107'
+                        backgroundColor: contrato.estado === 'activo' ? '#28a745' : contrato.estado === 'cancelado' ? 'var(--rt-rojo)' : '#ffc107'
                       }}>
                         {contrato.estado}
                       </span>
@@ -923,7 +923,7 @@ function PanelAdmin() {
                         ...styles.badge,
                         backgroundColor:
                           pago.estado === 'completado' ? '#28a745' :
-                          pago.estado === 'pendiente' ? '#ffc107' : '#e94560'
+                          pago.estado === 'pendiente' ? '#ffc107' : 'var(--rt-rojo)'
                       }}>
                         {pago.estado === 'completado' ? 'confirmado' : pago.estado === 'fallido' ? 'rechazado' : pago.estado}
                       </span>
@@ -1072,7 +1072,7 @@ function PanelAdmin() {
             </div>
 
             <div style={styles.agregarImagen}>
-              <h4 style={{ margin: '0 0 1rem 0', color: '#1a1a2e' }}>Imágenes de la propiedad</h4>
+              <h4 style={{ margin: '0 0 1rem 0', color: 'var(--rt-tinta)' }}>Imágenes de la propiedad</h4>
               <div style={styles.campo}>
                 <label htmlFor="fotosNueva" style={styles.label}>Selecciona una o varias fotos (PC o móvil)</label>
                 <input
@@ -1148,7 +1148,7 @@ function PanelAdmin() {
                       ...styles.badge,
                       backgroundColor:
                         propiedad.estado === 'disponible' ? '#28a745' :
-                        propiedad.estado === 'alquilado'  ? '#e94560' : '#ffc107'
+                        propiedad.estado === 'alquilado'  ? 'var(--rt-rojo)' : '#ffc107'
                     }}>
                       {propiedad.estado}
                     </span>
@@ -1186,7 +1186,7 @@ function PanelAdmin() {
         {pagoARechazar && (
           <div style={styles.modalOverlay}>
             <div style={{ ...styles.modal, maxWidth: '460px' }}>
-              <h3 style={{ marginTop: 0, color: '#1a1a2e' }}>No recibí este pago</h3>
+              <h3 style={{ marginTop: 0, color: 'var(--rt-tinta)' }}>No recibí este pago</h3>
               <p style={{ color: '#555', lineHeight: 1.5 }}>
                 El pago en efectivo de <strong>L. {pagoARechazar.monto}</strong> quedará como rechazado
                 y el inquilino recibirá un aviso. Puedes indicar el motivo (opcional).
@@ -1222,7 +1222,7 @@ function PanelAdmin() {
         {propiedadAEliminar && (
           <div style={styles.modalOverlay}>
             <div style={{ ...styles.modal, maxWidth: '460px' }}>
-              <h3 style={{ marginTop: 0, color: '#1a1a2e' }}>¿Eliminar esta propiedad?</h3>
+              <h3 style={{ marginTop: 0, color: 'var(--rt-tinta)' }}>¿Eliminar esta propiedad?</h3>
               <p style={{ color: '#555', lineHeight: 1.5 }}>
                 <strong>{propiedadAEliminar.titulo}</strong> dejará de aparecer en el sitio.
                 Si nunca tuvo reservas se borra por completo junto con sus fotos; si ya tiene
@@ -1265,7 +1265,7 @@ function PanelAdmin() {
               </div>
 
               <div style={styles.agregarImagen}>
-                <h4 style={{ margin: '0 0 1rem 0', color: '#1a1a2e' }}>Agregar imágenes</h4>
+                <h4 style={{ margin: '0 0 1rem 0', color: 'var(--rt-tinta)' }}>Agregar imágenes</h4>
                 <div style={styles.campo}>
                   <label htmlFor="fotosAgregar" style={styles.label}>Selecciona una o varias fotos (PC o móvil) *</label>
                   <input
@@ -1515,7 +1515,7 @@ const styles = {
   },
   titulo: {
     fontSize: '2rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     marginBottom: '0.3rem'
   },
   subtitulo: {
@@ -1539,7 +1539,7 @@ const styles = {
     boxShadow: '0 2px 8px rgba(0,0,0,0.08)'
   },
   statIcono: { fontSize: '2rem' },
-  statNumero: { fontSize: '2rem', fontWeight: 'bold', color: '#1a1a2e' },
+  statNumero: { fontSize: '2rem', fontWeight: 'bold', color: 'var(--rt-tinta)' },
   statLabel: { fontSize: '0.85rem', color: '#888', textAlign: 'center' },
   seccion: {
     backgroundColor: 'white',
@@ -1555,7 +1555,7 @@ const styles = {
     flexWrap: 'wrap',
     marginBottom: '1rem'
   },
-  seccionTitulo: { fontSize: '1.2rem', color: '#1a1a2e', margin: 0 },
+  seccionTitulo: { fontSize: '1.2rem', color: 'var(--rt-tinta)', margin: 0 },
   formulario: {
     backgroundColor: '#f9f9f9',
     borderRadius: '8px',
@@ -1563,7 +1563,7 @@ const styles = {
     marginBottom: '1.5rem',
     border: '1px solid #eee'
   },
-  formTitulo: { color: '#1a1a2e', marginBottom: '1rem', marginTop: 0 },
+  formTitulo: { color: 'var(--rt-tinta)', marginBottom: '1rem', marginTop: 0 },
   fila: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
@@ -1592,7 +1592,7 @@ const styles = {
   th: {
     textAlign: 'left',
     padding: '0.75rem 1rem',
-    backgroundColor: '#1a1a2e',
+    backgroundColor: 'var(--rt-tinta)',
     color: 'white',
     fontSize: '0.85rem'
   },
@@ -1616,7 +1616,7 @@ const styles = {
   },
   error: {
     backgroundColor: '#ffe0e0',
-    color: '#e94560',
+    color: 'var(--rt-rojo)',
     padding: '0.8rem',
     borderRadius: '4px',
     textAlign: 'center',
@@ -1655,7 +1655,7 @@ const styles = {
     },
     botonEditar: {
       padding: '0.4rem 0.8rem',
-      backgroundColor: '#e94560',
+      backgroundColor: 'var(--rt-tinta)',
       color: 'white',
       border: 'none',
       borderRadius: '4px',
@@ -1687,7 +1687,7 @@ const styles = {
     tituloEstadias: {
       margin: '0 0 0.3rem 0',
       fontWeight: 'bold',
-      color: '#1a1a2e',
+      color: 'var(--rt-tinta)',
       fontSize: '0.95rem'
     },
     textoEstadias: {
@@ -1729,7 +1729,7 @@ const styles = {
     },
     botonRechazar: {
       padding: '0.4rem 0.8rem',
-      backgroundColor: '#e94560',
+      backgroundColor: 'var(--rt-rojo)',
       color: 'white',
       border: 'none',
       borderRadius: '4px',
@@ -1739,7 +1739,7 @@ const styles = {
     },
     botonImagenes: {
       padding: '0.4rem 0.8rem',
-      backgroundColor: '#1a1a2e',
+      backgroundColor: 'var(--rt-tinta)',
       color: 'white',
       border: 'none',
       borderRadius: '4px',
@@ -1773,7 +1773,7 @@ const styles = {
     },
     modalTitulo: {
       fontSize: '1.2rem',
-      color: '#1a1a2e',
+      color: 'var(--rt-tinta)',
       margin: 0
     },
     botonCerrar: {
@@ -1814,7 +1814,7 @@ const styles = {
     },
     badgePortada: {
       backgroundColor: '#ffc107',
-      color: '#1a1a2e',
+      color: 'var(--rt-tinta)',
       fontSize: '0.75rem',
       fontWeight: 'bold',
       padding: '0.3rem 0.5rem',
@@ -1822,7 +1822,7 @@ const styles = {
     },
     botonEliminar: {
       padding: '0.4rem',
-      backgroundColor: '#e94560',
+      backgroundColor: 'var(--rt-rojo)',
       color: 'white',
       border: 'none',
       cursor: 'pointer',

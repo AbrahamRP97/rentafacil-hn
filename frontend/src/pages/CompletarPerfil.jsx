@@ -103,11 +103,11 @@ const styles = {
     width: '100%',
     maxWidth: '400px'
   },
-  titulo: { fontSize: '1.8rem', color: '#1a1a2e', marginBottom: '0.3rem', textAlign: 'center' },
+  titulo: { fontSize: '1.8rem', color: 'var(--rt-tinta)', marginBottom: '0.3rem', textAlign: 'center' },
   subtitulo: { color: '#888', textAlign: 'center', marginBottom: '2rem' },
   error: {
     backgroundColor: '#ffe0e0',
-    color: '#e94560',
+    color: 'var(--rt-rojo)',
     padding: '0.8rem',
     borderRadius: '4px',
     textAlign: 'center',

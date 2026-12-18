@@ -75,7 +75,7 @@ function CalendarioDisponibilidad({ reservas }) {
 
       <div style={styles.leyenda}>
         <span style={styles.leyendaItem}><span style={{ ...styles.puntoLeyenda, backgroundColor: '#28a745' }} /> Disponible</span>
-        <span style={styles.leyendaItem}><span style={{ ...styles.puntoLeyenda, backgroundColor: '#e94560' }} /> Ocupado / reservado</span>
+        <span style={styles.leyendaItem}><span style={{ ...styles.puntoLeyenda, backgroundColor: 'var(--rt-rojo)' }} /> Ocupado / reservado</span>
       </div>
     </div>
   )
@@ -96,7 +96,7 @@ const styles = {
   },
   tituloMes: {
     fontWeight: 'bold',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     fontSize: '1rem'
   },
   gridDias: {
@@ -124,7 +124,7 @@ const styles = {
   },
   ocupado: {
     backgroundColor: '#ffe0e0',
-    color: '#e94560',
+    color: 'var(--rt-rojo)',
     fontWeight: 'bold'
   },
   pasado: {

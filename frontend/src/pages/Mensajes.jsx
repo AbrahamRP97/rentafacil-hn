@@ -93,7 +93,7 @@ const styles = {
   },
   titulo: {
     fontSize: '1.8rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     marginBottom: '1.5rem'
   },
   lista: {
@@ -121,12 +121,12 @@ const styles = {
   },
   nombreOtraParte: {
     fontWeight: 'bold',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     fontSize: '1rem'
   },
   propiedadTitulo: {
     fontSize: '0.8rem',
-    color: '#e94560',
+    color: 'var(--rt-tinta)',
     fontWeight: 'bold'
   },
   ultimoMensaje: {
@@ -134,8 +134,8 @@ const styles = {
     color: '#888'
   },
   badge: {
-    backgroundColor: '#e94560',
-    color: 'white',
+    backgroundColor: 'var(--rt-amarillo)',
+    color: 'var(--rt-tinta)',
     borderRadius: '50%',
     minWidth: '24px',
     height: '24px',
