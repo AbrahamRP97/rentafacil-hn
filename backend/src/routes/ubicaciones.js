@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import supabase from '../db.js'
+import { soloAdmin } from '../utils/auth.js'
 
 const router = Router()
 
@@ -38,7 +39,7 @@ function validarCoordenadas(latitud, longitud) {
   return { ok: true, latitud: lat, longitud: lng }
 }
 
-router.get('/', async (req, res) => {
+router.get('/', soloAdmin, async (req, res) => {
   const { data, error } = await supabase.from('ubicaciones').select('*')
   if (error) return res.status(500).json({ error: error.message })
   res.json(data)
@@ -142,7 +143,7 @@ router.put('/:id', async (req, res) => {
   res.json(data[0])
 })
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', soloAdmin, async (req, res) => {
   const { error } = await supabase
     .from('ubicaciones')
     .delete()

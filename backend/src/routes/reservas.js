@@ -12,7 +12,7 @@ router.get('/', async (req, res) => {
   res.json(data)
 })
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', soloAdmin, async (req, res) => {
   const { data, error } = await supabase
     .from('reservas')
     .select('*, PROPIEDADES:propiedades(*), INQUILINOS:inquilinos(*)')

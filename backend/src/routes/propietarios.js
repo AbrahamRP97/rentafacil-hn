@@ -5,7 +5,7 @@ import { soloAdmin } from '../utils/auth.js'
 
 const router = Router()
 
-router.get('/', async (req, res) => {
+router.get('/', soloAdmin, async (req, res) => {
   const { data, error } = await supabase.from('propietarios').select('*')
   if (error) return res.status(500).json({ error: error.message })
   res.json(data)
