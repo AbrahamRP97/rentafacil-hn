@@ -81,7 +81,7 @@ function Registro() {
     <div style={styles.container}>
       <div style={styles.card}>
         <h2 style={styles.titulo}>Crear cuenta</h2>
-        <p style={styles.subtitulo}>Únete a RentaFácil HN</p>
+        <p style={styles.subtitulo}>Únete a RenTuani</p>
 
         {error && <p style={styles.error}>{error}</p>}
         {exito && (
