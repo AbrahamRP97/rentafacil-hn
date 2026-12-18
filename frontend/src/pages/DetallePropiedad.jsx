@@ -583,7 +583,7 @@ const styles = {
   },
   exito: {
     backgroundColor: '#e0ffe0',
-    color: '#28a745',
+    color: 'var(--rt-verde)',
     padding: '0.8rem',
     borderRadius: '4px',
     textAlign: 'center',

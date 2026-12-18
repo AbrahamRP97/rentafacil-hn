@@ -367,7 +367,7 @@ const styles = {
   },
   inputBloqueado: { backgroundColor: '#f5f5f5', color: '#888', cursor: 'not-allowed' },
   acciones: { display: 'flex', justifyContent: 'flex-end', marginTop: '1.2rem' },
-  exito: { backgroundColor: '#e6f6ea', color: '#1f7a35', padding: '0.8rem', borderRadius: '4px', fontSize: '0.9rem', margin: '0 0 1rem' },
+  exito: { backgroundColor: '#e6f6ea', color: 'var(--rt-verde)', padding: '0.8rem', borderRadius: '4px', fontSize: '0.9rem', margin: '0 0 1rem' },
   error: { backgroundColor: '#ffe0e0', color: '#c0392b', padding: '0.8rem', borderRadius: '4px', fontSize: '0.9rem', margin: '0 0 1rem' }
 }
 
