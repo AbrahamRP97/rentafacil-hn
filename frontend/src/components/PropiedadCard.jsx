@@ -61,12 +61,12 @@ const styles = {
   titulo: {
     fontSize: '1.1rem',
     fontWeight: 'bold',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     margin: 0
   },
   precio: {
     fontSize: '1rem',
-    color: '#e94560',
+    color: 'var(--rt-tinta)',
     fontWeight: 'bold',
     margin: 0
   },

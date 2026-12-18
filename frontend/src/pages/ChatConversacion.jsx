@@ -151,7 +151,7 @@ const styles = {
   volver: {
     display: 'inline-block',
     marginBottom: '1rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     textDecoration: 'none',
     fontWeight: 'bold'
   },
@@ -170,12 +170,12 @@ const styles = {
   },
   nombreHeader: {
     margin: 0,
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     fontSize: '1.1rem'
   },
   propiedadHeader: {
     margin: '0.2rem 0 0 0',
-    color: '#e94560',
+    color: 'var(--rt-tinta)',
     fontSize: '0.8rem',
     fontWeight: 'bold'
   },
@@ -202,14 +202,14 @@ const styles = {
     gap: '0.2rem'
   },
   burbujaPropia: {
-    backgroundColor: '#e94560',
+    backgroundColor: 'var(--rt-tinta)',
     color: 'white',
     alignSelf: 'flex-end',
     borderBottomRightRadius: '2px'
   },
   burbujaAjena: {
     backgroundColor: '#f0f0f0',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     alignSelf: 'flex-start',
     borderBottomLeftRadius: '2px'
   },

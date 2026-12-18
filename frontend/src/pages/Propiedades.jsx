@@ -209,7 +209,7 @@ const styles = {
   },
   titulo: {
     fontSize: '1.8rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     margin: 0
   },
   toggle: {

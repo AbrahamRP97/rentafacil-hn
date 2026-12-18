@@ -335,7 +335,7 @@ function MiPerfil() {
 
 const styles = {
   container: { maxWidth: '760px', margin: '0 auto', padding: '2rem 1rem', fontFamily: 'sans-serif' },
-  titulo: { fontSize: '1.8rem', color: '#1a1a2e', marginBottom: '1.2rem' },
+  titulo: { fontSize: '1.8rem', color: 'var(--rt-tinta)', marginBottom: '1.2rem' },
   estado: { textAlign: 'center', padding: '3rem 1rem', color: '#888' },
   card: {
     backgroundColor: 'white',
@@ -345,19 +345,19 @@ const styles = {
     marginBottom: '1.2rem'
   },
   cabecera: { display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' },
-  foto: { width: '110px', height: '110px', borderRadius: '50%', objectFit: 'cover', border: '3px solid #e94560' },
+  foto: { width: '110px', height: '110px', borderRadius: '50%', objectFit: 'cover', border: '3px solid var(--rt-amarillo)' },
   fotoIniciales: {
-    width: '110px', height: '110px', borderRadius: '50%', backgroundColor: '#e94560', color: 'white',
+    width: '110px', height: '110px', borderRadius: '50%', backgroundColor: 'var(--rt-amarillo)', color: 'var(--rt-tinta)',
     display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.2rem', fontWeight: 'bold'
   },
-  nombre: { margin: '0 0 0.3rem', color: '#1a1a2e', fontSize: '1.3rem' },
+  nombre: { margin: '0 0 0.3rem', color: 'var(--rt-tinta)', fontSize: '1.3rem' },
   rol: {
-    display: 'inline-block', backgroundColor: '#f0f0f5', color: '#1a1a2e', borderRadius: '12px',
+    display: 'inline-block', backgroundColor: '#f0f0f5', color: 'var(--rt-tinta)', borderRadius: '12px',
     padding: '0.15rem 0.7rem', fontSize: '0.8rem', fontWeight: 'bold', marginBottom: '0.8rem'
   },
   filaBotones: { display: 'flex', gap: '0.5rem', flexWrap: 'wrap' },
   ayuda: { fontSize: '0.8rem', color: '#888', margin: '0.5rem 0 0' },
-  seccion: { margin: '0 0 1rem', color: '#1a1a2e', fontSize: '1.1rem' },
+  seccion: { margin: '0 0 1rem', color: 'var(--rt-tinta)', fontSize: '1.1rem' },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' },
   campo: { display: 'flex', flexDirection: 'column', gap: '0.4rem' },
   label: { fontSize: '0.9rem', color: '#555', fontWeight: 'bold' },

@@ -225,7 +225,7 @@ function AdminPlataforma() {
       {aLiquidar && (
         <div style={styles.modalOverlay}>
           <div style={styles.modal}>
-            <h3 style={{ marginTop: 0, color: '#1a1a2e' }}>Marcar como liquidado</h3>
+            <h3 style={{ marginTop: 0, color: 'var(--rt-tinta)' }}>Marcar como liquidado</h3>
             <p style={{ color: '#555', lineHeight: 1.5 }}>
               Se marcarán como liquidados los <strong>{aLiquidar.pagos}</strong> pago(s) pendientes de <strong>{aLiquidar.propietario}</strong>.
             </p>
@@ -249,15 +249,15 @@ function AdminPlataforma() {
 
 const styles = {
   container: { maxWidth: '1100px', margin: '0 auto', padding: '2rem 1rem', fontFamily: 'sans-serif' },
-  titulo: { fontSize: '1.8rem', color: '#1a1a2e', marginBottom: '1.2rem' },
+  titulo: { fontSize: '1.8rem', color: 'var(--rt-tinta)', marginBottom: '1.2rem' },
   estado: { textAlign: 'center', padding: '3rem 1rem', color: '#888' },
   stats: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.2rem' },
   statCard: { backgroundColor: 'white', borderRadius: '8px', padding: '1.2rem', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', display: 'flex', flexDirection: 'column', gap: '0.3rem' },
   statLabel: { fontSize: '0.85rem', color: '#777', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px' },
-  statNumero: { fontSize: '1.6rem', fontWeight: 'bold', color: '#1a1a2e' },
+  statNumero: { fontSize: '1.6rem', fontWeight: 'bold', color: 'var(--rt-tinta)' },
   statDetalle: { fontSize: '0.8rem', color: '#888' },
   card: { backgroundColor: 'white', borderRadius: '8px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', marginBottom: '1.2rem' },
-  seccion: { margin: '0 0 1rem', color: '#1a1a2e', fontSize: '1.1rem' },
+  seccion: { margin: '0 0 1rem', color: 'var(--rt-tinta)', fontSize: '1.1rem' },
   filaConfig: { display: 'flex', gap: '1rem', alignItems: 'flex-end', flexWrap: 'wrap' },
   campo: { display: 'flex', flexDirection: 'column', gap: '0.4rem' },
   label: { fontSize: '0.9rem', color: '#555', fontWeight: 'bold' },

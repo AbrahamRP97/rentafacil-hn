@@ -39,7 +39,7 @@ const styles = {
     fontFamily: 'sans-serif'
   },
   hero: {
-    backgroundColor: '#1a1a2e',
+    backgroundColor: 'var(--rt-tinta)',
     color: 'white',
     padding: '5rem 2rem',
     textAlign: 'center'
@@ -55,8 +55,8 @@ const styles = {
   },
   boton: {
     padding: '0.8rem 2rem',
-    backgroundColor: '#e94560',
-    color: 'white',
+    backgroundColor: 'var(--rt-amarillo)',
+    color: 'var(--rt-tinta)',
     textDecoration: 'none',
     borderRadius: '4px',
     fontSize: '1rem',

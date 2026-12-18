@@ -297,7 +297,7 @@ function MisReservas() {
                     backgroundColor:
                       reserva.estado === 'aprobada' ? '#28a745' :
                       reserva.estado === 'pendiente' ? '#ffc107' :
-                      '#e94560'
+                      'var(--rt-rojo)'
                   }}>
                     {reserva.estado}
                   </span>
@@ -531,7 +531,7 @@ const styles = {
   },
   titulo: {
     fontSize: '1.8rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     marginBottom: '1.5rem'
   },
   lista: {
@@ -552,7 +552,7 @@ const styles = {
   },
   propiedadTitulo: {
     margin: 0,
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     fontSize: '1.1rem'
   },
   badge: {
@@ -590,9 +590,9 @@ const styles = {
     margin: '0.2rem 0'
   },
   linkComprobante: {
-    color: '#e94560',
+    color: 'var(--rt-tinta)',
     fontWeight: 'bold',
-    textDecoration: 'none'
+    textDecoration: 'underline'
   },
   formPago: {
     display: 'flex',
@@ -608,7 +608,7 @@ const styles = {
     flex: '1 1 140px'
   },
   avisoCancelado: {
-    color: '#e94560',
+    color: 'var(--rt-rojo)',
     fontSize: '0.85rem',
     fontWeight: 'bold',
     marginTop: '0.5rem'
@@ -666,7 +666,7 @@ const styles = {
   },
   error: {
     backgroundColor: '#ffe0e0',
-    color: '#e94560',
+    color: 'var(--rt-rojo)',
     padding: '0.8rem',
     borderRadius: '4px',
     textAlign: 'center',

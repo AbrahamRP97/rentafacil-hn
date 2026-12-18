@@ -128,7 +128,7 @@ const styles = {
   error: {
     margin: '0 0 0.8rem 0',
     fontSize: '0.82rem',
-    color: '#e94560'
+    color: 'var(--rt-rojo)'
   }
 }
 

@@ -299,7 +299,7 @@ const styles = {
     fontFamily: 'sans-serif'
   },
   volver: {
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     textDecoration: 'none',
     fontWeight: 'bold'
   },
@@ -312,13 +312,13 @@ const styles = {
   },
   encabezado: {
     textAlign: 'center',
-    borderBottom: '2px solid #1a1a2e',
+    borderBottom: '2px solid var(--rt-tinta)',
     paddingBottom: '1.2rem',
     marginBottom: '1.8rem'
   },
   tituloDoc: {
     fontSize: '1.4rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     marginBottom: '0.5rem',
     letterSpacing: '0.5px'
   },
@@ -348,7 +348,7 @@ const styles = {
   },
   tituloSeccion: {
     fontSize: '1rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     borderBottom: '1px solid #ccc',
     paddingBottom: '0.4rem',
     marginBottom: '0.8rem',
@@ -360,7 +360,7 @@ const styles = {
   etiquetaParte: {
     fontWeight: 'bold',
     fontSize: '0.85rem',
-    color: '#e94560',
+    color: 'var(--rt-tinta)',
     letterSpacing: '0.5px',
     marginBottom: '0.4rem'
   },
@@ -396,7 +396,7 @@ const styles = {
     fontSize: '0.9rem'
   },
   seccionFirma: {
-    borderTop: '2px solid #1a1a2e',
+    borderTop: '2px solid var(--rt-tinta)',
     paddingTop: '1.5rem',
     marginTop: '2rem'
   },
@@ -454,7 +454,7 @@ const styles = {
   },
   error: {
     backgroundColor: '#ffe0e0',
-    color: '#e94560',
+    color: 'var(--rt-rojo)',
     padding: '0.6rem',
     borderRadius: '4px',
     fontSize: '0.85rem'

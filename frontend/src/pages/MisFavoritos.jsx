@@ -60,7 +60,7 @@ const styles = {
   },
   titulo: {
     fontSize: '1.8rem',
-    color: '#1a1a2e',
+    color: 'var(--rt-tinta)',
     marginBottom: '1.5rem'
   },
   grid: {
@@ -76,7 +76,7 @@ const styles = {
   },
   error: {
     backgroundColor: '#ffe0e0',
-    color: '#e94560',
+    color: 'var(--rt-rojo)',
     padding: '0.8rem',
     borderRadius: '4px',
     textAlign: 'center',
