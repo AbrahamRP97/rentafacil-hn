@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import multer from 'multer'
 import supabase from '../db.js'
+import { soloAdmin } from '../utils/auth.js'
 
 const router = Router()
 
@@ -23,7 +24,7 @@ router.get('/:id_propiedad', async (req, res) => {
 })
 
 // POST — registrar una imagen a partir de una URL (se mantiene por compatibilidad)
-router.post('/', async (req, res) => {
+router.post('/', soloAdmin, async (req, res) => {
   const { id_propiedad, url_imagen, es_portada } = req.body
 
   if (!id_propiedad || !url_imagen) {

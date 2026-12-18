@@ -1,9 +1,10 @@
 import { Router } from 'express'
 import supabase from '../db.js'
+import { soloAdmin } from '../utils/auth.js'
 
 const router = Router()
 
-router.get('/', async (req, res) => {
+router.get('/', soloAdmin, async (req, res) => {
   const { data, error } = await supabase
     .from('calificaciones')
     .select('*, CONTRATOS:contratos(*)')
@@ -11,7 +12,7 @@ router.get('/', async (req, res) => {
   res.json(data)
 })
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', soloAdmin, async (req, res) => {
   const { data, error } = await supabase
     .from('calificaciones')
     .select('*, CONTRATOS:contratos(*)')
@@ -30,7 +31,7 @@ router.post('/', async (req, res) => {
   res.status(201).json(data[0])
 })
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', soloAdmin, async (req, res) => {
   const { error } = await supabase
     .from('calificaciones')
     .delete()
