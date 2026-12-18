@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getPropietarioPorAuth, getInquilinoPorAuth, getConversacionesPropietario, getConversacionesInquilino } from '../services/api'
+import { getMiPerfilComo, getConversacionesPropietario, getConversacionesInquilino } from '../services/api'
 
 const INTERVALO_ACTUALIZACION = 8000 // 8 segundos
 
@@ -13,9 +13,8 @@ function Mensajes() {
 
   useEffect(() => {
     if (!usuario) return
-    const cargarPerfil = usuario.rol === 'anfitrion' ? getPropietarioPorAuth : getInquilinoPorAuth
-    cargarPerfil(usuario.id)
-      .then(res => setPerfilActual(res.data))
+    getMiPerfilComo(usuario.rol)
+      .then(setPerfilActual)
       .catch(() => setPerfilActual(null))
   }, [usuario])
 

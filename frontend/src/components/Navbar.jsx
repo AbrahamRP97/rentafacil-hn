@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getPropietarioPorAuth, getInquilinoPorAuth, getConversacionesPropietario, getConversacionesInquilino } from '../services/api'
+import { getMiPerfilComo, getConversacionesPropietario, getConversacionesInquilino } from '../services/api'
 
 const INTERVALO_ACTUALIZACION = 15000 // 15 segundos
 
@@ -20,8 +20,7 @@ function Navbar() {
 
     const actualizarContador = async () => {
       try {
-        const cargarPerfil = usuario.rol === 'anfitrion' ? getPropietarioPorAuth : getInquilinoPorAuth
-        const { data: perfil } = await cargarPerfil(usuario.id)
+        const perfil = await getMiPerfilComo(usuario.rol)
 
         const cargarConversaciones = usuario.rol === 'anfitrion'
           ? getConversacionesPropietario(perfil.id_propietario)

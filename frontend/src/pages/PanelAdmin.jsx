@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getPropiedades, getReservas, getContratos, getPagos, createPropiedad,
-  getImagenes, uploadImagen, deleteImagen, setImagenPortada, getPropietarioPorAuth,
+  getImagenes, uploadImagen, deleteImagen, setImagenPortada, getMiPerfilComo,
   aprobarReserva, updateReserva, enviarMensaje, cancelarContrato, createUbicacion,
   createCalificacion, updatePropiedad, updateUbicacion, deletePropiedad, resolverPagoEfectivo } from '../services/api'
 import { formatoL } from '../utils/comisiones'
@@ -82,9 +82,9 @@ function PanelAdmin() {
 
   useEffect(() => {
     if (!usuario) return
-    getPropietarioPorAuth(usuario.id)
-      .then(res => {
-        setPropietarioActual(res.data)
+    getMiPerfilComo('anfitrion')
+      .then(perfil => {
+        setPropietarioActual(perfil)
         setCargandoPropietario(false)
       })
       .catch(() => {
