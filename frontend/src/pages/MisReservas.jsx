@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getInquilinoPorAuth, getReservas, getContratos, getPagos,
+import { getMiPerfilComo, getReservas, getContratos, getPagos,
   registrarPago, cancelarContrato, enviarMensaje,
   subirComprobante, crearSesionPago, verificarSesionPago, createCalificacion,
   getConfigComisiones } from '../services/api'
@@ -30,8 +30,8 @@ function MisReservas() {
 
   useEffect(() => {
     if (!usuario) return
-    getInquilinoPorAuth(usuario.id)
-      .then(res => setInquilinoActual(res.data))
+    getMiPerfilComo('inquilino')
+      .then(setInquilinoActual)
       .catch(() => setInquilinoActual(null))
   }, [usuario])
 

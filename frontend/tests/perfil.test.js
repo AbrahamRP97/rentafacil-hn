@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const { http, auth } = vi.hoisted(() => ({
-  http: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
+  http: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn(), interceptors: { request: { use: vi.fn() } } },
   auth: { getSession: vi.fn(), updateUser: vi.fn() }
 }))
 vi.mock('axios', () => ({ default: { create: () => http } }))

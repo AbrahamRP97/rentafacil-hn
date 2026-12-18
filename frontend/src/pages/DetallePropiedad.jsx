@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getPropiedad, getReservas, createReserva, getInquilinoPorAuth, cotizarEstadia, getFavoritos } from '../services/api'
+import { getPropiedad, getReservas, createReserva, getMiPerfilComo, cotizarEstadia, getFavoritos } from '../services/api'
 import BotonFavorito from '../components/BotonFavorito'
 import CalendarioDisponibilidad from '../components/CalendarioDisponibilidad'
 import MapaPropiedades from '../components/MapaPropiedades'
@@ -70,8 +70,8 @@ function DetallePropiedad() {
 
   useEffect(() => {
     if (usuario && usuario.rol === 'inquilino') {
-      getInquilinoPorAuth(usuario.id)
-        .then(res => setInquilinoActual(res.data))
+      getMiPerfilComo('inquilino')
+        .then(setInquilinoActual)
         .catch(() => setInquilinoActual(null))
     }
   }, [usuario])

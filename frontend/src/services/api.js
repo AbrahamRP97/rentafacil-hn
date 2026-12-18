@@ -5,6 +5,20 @@ const api = axios.create({
   baseURL: 'https://rentafacil-hn-backend.onrender.com/api'
 })
 
+// Envía el token de la sesión solo a nuestro backend: el interceptor es de esta instancia, no del
+// axios global, así que nunca viaja a otros dominios
+api.interceptors.request.use(async (config) => {
+  if (config.headers.has('Authorization')) return config
+  try {
+    const { data } = await supabase.auth.getSession()
+    const token = data?.session?.access_token
+    if (token) config.headers.set('Authorization', `Bearer ${token}`)
+  } catch {
+    // Si no se puede leer la sesión, la petición sale sin token, como hoy
+  }
+  return config
+})
+
 // Ids enteros de la base: cualquier otro valor sale como NaN y el servidor lo rechaza como hoy
 const idEntero = (valor) => (/^\d+$/.test(String(valor)) ? Number(valor) : Number.NaN)
 
@@ -20,21 +34,14 @@ export const deletePropiedad = async (id) => {
   })
 }
 
-export const getUbicaciones = () => api.get('/ubicaciones')
 export const createUbicacion = (data) => api.post('/ubicaciones', data)
 export const updateUbicacion = (id, data) => api.put(`/ubicaciones/${encodeURIComponent(id)}`, data)
 export const geocodificarDireccion = (data) => api.post('/ubicaciones/geocodificar', data)
 
-export const getPropietarios = () => api.get('/propietarios')
 export const getPropietario = (id) => api.get(`/propietarios/${idEntero(id)}`)
-export const getPropietarioPorAuth = (auth_user_id) => api.get(`/propietarios/auth/${encodeURIComponent(auth_user_id)}`)
-
-export const getInquilinos = () => api.get('/inquilinos')
 export const getInquilino = (id) => api.get(`/inquilinos/${idEntero(id)}`)
-export const getInquilinoPorAuth = (auth_user_id) => api.get(`/inquilinos/auth/${encodeURIComponent(auth_user_id)}`)
 
 export const getReservas = () => api.get('/reservas')
-export const getReserva = (id) => api.get(`/reservas/${encodeURIComponent(id)}`)
 export const createReserva = (data) => api.post('/reservas', data)
 export const updateReserva = (id, data) => api.put(`/reservas/${encodeURIComponent(id)}`, data)
 
@@ -44,7 +51,6 @@ export const updateContrato = (id, data) => api.put(`/contratos/${idEntero(id)}`
 
 export const getPagos = async () => api.get('/pagos', { headers: await authHeaders() })
 export const getImagenes = (id_propiedad) => api.get(`/imagenes/${encodeURIComponent(id_propiedad)}`)
-export const createImagen = (data) => api.post('/imagenes', data)
 export const deleteImagen = (id) => api.delete(`/imagenes/${encodeURIComponent(id)}`)
 export const uploadImagen = (formData) =>
   api.post('/imagenes/upload', formData, {
@@ -52,7 +58,6 @@ export const uploadImagen = (formData) =>
   })
 export const setImagenPortada = (id_imagen) => api.put(`/imagenes/${encodeURIComponent(id_imagen)}/portada`)
 
-export const getCalificaciones = () => api.get('/calificaciones')
 export const createCalificacion = (data) => api.post('/calificaciones', data)
 
 export const aprobarReserva = (data) => api.post('/transacciones/aprobar-reserva', data)
@@ -98,6 +103,12 @@ const authHeaders = async () => {
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 export const getMiPerfil = async () => api.get('/perfil', { headers: await authHeaders() })
+// Perfil propio solo si es del rol esperado ('anfitrion' o 'inquilino', los mismos valores que
+// usuario.rol). Si no, null, como el 404 del antiguo /auth/:uid
+export const getMiPerfilComo = async (rol) => {
+  const { data } = await getMiPerfil()
+  return data.rol === rol ? data.perfil : null
+}
 export const crearMiPerfil = async (datos) => api.post('/perfil', datos, { headers: await authHeaders() })
 export const updateMiPerfil = async (datos) => api.put('/perfil', datos, { headers: await authHeaders() })
 export const subirFotoPerfil = async (archivo) => {

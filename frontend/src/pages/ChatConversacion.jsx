@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getPropietarioPorAuth, getInquilinoPorAuth, getPropietario, getInquilino, getPropiedad,
+import { getMiPerfilComo, getPropietario, getInquilino, getPropiedad,
   getMensajesConversacion, enviarMensaje, marcarMensajesLeidos } from '../services/api'
 
 const INTERVALO_ACTUALIZACION = 5000 // 5 segundos
@@ -25,8 +25,7 @@ function ChatConversacion() {
 
   useEffect(() => {
     if (!usuario) return
-    const cargarPerfil = usuario.rol === 'anfitrion' ? getPropietarioPorAuth : getInquilinoPorAuth
-    cargarPerfil(usuario.id).then(res => setPerfilActual(res.data)).catch(() => setPerfilActual(null))
+    getMiPerfilComo(usuario.rol).then(setPerfilActual).catch(() => setPerfilActual(null))
 
     const cargarOtraParte = usuario.rol === 'anfitrion' ? getInquilino : getPropietario
     cargarOtraParte(id_otro).then(res => setOtraParte(res.data)).catch(() => setOtraParte(null))
