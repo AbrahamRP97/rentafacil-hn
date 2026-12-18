@@ -762,7 +762,8 @@ function PanelAdmin() {
                     <td style={styles.td}>
                       <span style={{
                         ...styles.badge,
-                        backgroundColor: contrato.estado === 'activo' ? '#28a745' : contrato.estado === 'cancelado' ? 'var(--rt-rojo)' : '#ffc107'
+                        backgroundColor: contrato.estado === 'activo' ? '#28a745' : contrato.estado === 'cancelado' ? 'var(--rt-rojo)' : '#ffc107',
+                        color: contrato.estado === 'activo' || contrato.estado === 'cancelado' ? 'white' : '#4a3a00'
                       }}>
                         {contrato.estado}
                       </span>
@@ -923,7 +924,8 @@ function PanelAdmin() {
                         ...styles.badge,
                         backgroundColor:
                           pago.estado === 'completado' ? '#28a745' :
-                          pago.estado === 'pendiente' ? '#ffc107' : 'var(--rt-rojo)'
+                          pago.estado === 'pendiente' ? '#ffc107' : 'var(--rt-rojo)',
+                        color: pago.estado === 'pendiente' ? '#4a3a00' : 'white'
                       }}>
                         {pago.estado === 'completado' ? 'confirmado' : pago.estado === 'fallido' ? 'rechazado' : pago.estado}
                       </span>
@@ -1148,7 +1150,8 @@ function PanelAdmin() {
                       ...styles.badge,
                       backgroundColor:
                         propiedad.estado === 'disponible' ? '#28a745' :
-                        propiedad.estado === 'alquilado'  ? 'var(--rt-rojo)' : '#ffc107'
+                        propiedad.estado === 'alquilado'  ? 'var(--rt-rojo)' : '#ffc107',
+                      color: propiedad.estado === 'disponible' || propiedad.estado === 'alquilado' ? 'white' : '#4a3a00'
                     }}>
                       {propiedad.estado}
                     </span>

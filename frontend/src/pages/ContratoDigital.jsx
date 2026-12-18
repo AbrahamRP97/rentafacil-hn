@@ -425,7 +425,7 @@ const styles = {
     margin: 0
   },
   pendienteFirma: {
-    color: '#ffc107',
+    color: '#8A6500',
     fontWeight: 'bold',
     fontSize: '0.9rem'
   },
