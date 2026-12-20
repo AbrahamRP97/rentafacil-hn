@@ -5,12 +5,12 @@ Plataforma web de alquiler de propiedades en Honduras. Permite a propietarios pu
 Código de verificación: LEARN-CAP-2E9002AF
 
 Producción:
-- Frontend: https://rentafacil-hn.vercel.app
+- Frontend: https://rentuani.vercel.app
 - Backend: https://rentafacil-hn-backend.onrender.com
 
 ## Verificación del sitio
 
-- Healthcheck de la API: https://rentafacil-hn.vercel.app/api/health (Vercel lo reenvía a la API en Render y responde JSON con `status` y `timestamp`)
+- Healthcheck de la API: https://rentuani.vercel.app/api/health (Vercel lo reenvía a la API en Render y responde JSON con `status` y `timestamp`)
 - PWA instalable: `manifest.webmanifest`, service worker (`sw.js`) y página sin conexión (`offline.html`)
 - Código de verificación `LEARN-CAP-2E9002AF`: en este README, en la meta `verificacion` del sitio y en https://rentafacil-hn.vercel.app/verificacion.txt
 
