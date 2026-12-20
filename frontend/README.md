@@ -92,7 +92,7 @@ npm install
 npm run dev
 ```
 
-El frontend correrá en `https://rentafacil-hn.vercel.app/`
+El frontend correrá en `https://rentuani.vercel.app/`
 
 ---
 
