@@ -2,7 +2,7 @@
 // reales con Supabase simulado; no lee .env ni sale a la red.
 import { test, describe, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { simularBase, montarServidor } from './soporte/baseSimulada.js'
+import { simularBase, simularTablas, montarServidor } from './soporte/baseSimulada.js'
 
 const USUARIOS = {
   'token-dueno': { id: 'auth-dueno', email: 'dueno@prueba.hn' },
@@ -19,6 +19,13 @@ let rpcs
 let tablaCaida
 // Hace fallar solo la consulta de cruces de aprobar-reserva, la única que usa neq
 let falloEnCruces
+
+const { bd, consulta, storage } = simularTablas({
+  llaves: {
+    propietarios: 'id_propietario', inquilinos: 'id_inquilino', ubicaciones: 'id_ubicacion', propiedades: 'id_propiedad',
+    imagenes_propiedad: 'id_imagen', reservas: 'id_reserva', contratos: 'id_contrato'
+  }
+})
 
 // Ubicaciones: la 5 solo la usa el propietario 1, la 6 solo el 2, la 7 está libre y la 8 la
 // comparten los dos (datos antiguos)
@@ -49,72 +56,19 @@ function reiniciar() {
   }
   accesos = []
   subidas = []
+  Object.assign(bd, { tablas, accesos, subidas })
   rpcs = []
   tablaCaida = null
   falloEnCruces = false
 }
 
-// Llave que la base asigna al insertar en cada tabla
-const LLAVES = { propiedades: 'id_propiedad', ubicaciones: 'id_ubicacion', imagenes_propiedad: 'id_imagen' }
-
-function consulta(tabla) {
-  const condiciones = []
-  const estado = { accion: 'select', valores: null, unica: false, cuenta: false }
-
-  const resolver = () => {
-    accesos.push({ tabla, accion: estado.accion })
-    if (tabla === tablaCaida || (falloEnCruces && estado.conNeq)) return { data: null, error: { message: 'fallo de la base' } }
-
-    if (estado.accion === 'insert') {
-      const filas = estado.valores.map((fila, i) => ({ [LLAVES[tabla]]: 900 + i, ...fila }))
-      tablas[tabla].push(...filas)
-      return { data: filas, error: null }
-    }
-
-    const elegidas = tablas[tabla].filter(fila => condiciones.every(cumple => cumple(fila)))
-    if (estado.accion === 'update') elegidas.forEach(fila => Object.assign(fila, estado.valores))
-    if (estado.accion === 'delete') tablas[tabla] = tablas[tabla].filter(fila => !elegidas.includes(fila))
-    if (estado.cuenta) return { count: elegidas.length, error: null }
-    return { data: estado.unica ? elegidas[0] ?? null : elegidas, error: null }
-  }
-
-  const q = {
-    select(_columnas, opciones) { estado.cuenta = Boolean(opciones?.head); return q },
-    insert(valores) { estado.accion = 'insert'; estado.valores = valores; return q },
-    update(valores) { estado.accion = 'update'; estado.valores = valores; return q },
-    delete() { estado.accion = 'delete'; return q },
-    eq(campo, valor) { condiciones.push(fila => String(fila[campo]) === String(valor)); return q },
-    neq(campo, valor) { estado.conNeq = true; condiciones.push(fila => String(fila[campo]) !== String(valor)); return q },
-    // Fechas AAAA-MM-DD: comparar el texto equivale a comparar las fechas
-    lte(campo, valor) { condiciones.push(fila => fila[campo] <= valor); return q },
-    gte(campo, valor) { condiciones.push(fila => fila[campo] >= valor); return q },
-    in(campo, lista) { condiciones.push(fila => lista.map(String).includes(String(fila[campo]))); return q },
-    maybeSingle() { estado.unica = true; return q },
-    then(siCumple, siFalla) { return Promise.resolve().then(resolver).then(siCumple, siFalla) }
-  }
-  return q
-}
+bd.fallo = ({ tabla, operadores }) =>
+  tabla === tablaCaida || (falloEnCruces && operadores.includes('neq')) ? { message: 'fallo de la base' } : null
 
 simularBase({
   usuarios: USUARIOS,
   from: consulta,
-  storage: {
-    from: (bucket) => ({
-      upload: async (nombre, _contenido, opciones) => {
-        accesos.push({ tabla: `storage:${bucket}`, accion: 'upload' })
-        subidas.push({ nombre, opciones })
-        return { error: null }
-      },
-      getPublicUrl: (nombre) => {
-        accesos.push({ tabla: `storage:${bucket}`, accion: 'getPublicUrl' })
-        return { data: { publicUrl: `https://simulado/${bucket}/${nombre}` } }
-      },
-      remove: async () => {
-        accesos.push({ tabla: `storage:${bucket}`, accion: 'remove' })
-        return { error: null }
-      }
-    })
-  },
+  storage,
   rpc: async (nombre, parametros) => {
     accesos.push({ tabla: `rpc:${nombre}`, accion: 'rpc' })
     rpcs.push({ nombre, parametros })

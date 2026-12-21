@@ -21,6 +21,114 @@ export function simularBase({ usuarios, from, storage, rpc }) {
   })
 }
 
+// Las relaciones de un select de supabase-js: 'a, B:tabla(c, D:otra(e))' da
+// [{ alias: 'B', tabla: 'tabla', hijas: [{ alias: 'D', tabla: 'otra', hijas: [] }] }]
+function relaciones(columnas = '') {
+  const partes = []
+  let nivel = 0
+  let inicio = 0
+  for (let i = 0; i < columnas.length; i++) {
+    if (columnas[i] === '(') nivel++
+    else if (columnas[i] === ')') nivel--
+    else if (columnas[i] === ',' && nivel === 0) {
+      partes.push(columnas.slice(inicio, i))
+      inicio = i + 1
+    }
+  }
+  partes.push(columnas.slice(inicio))
+  return partes.flatMap(parte => {
+    const relacion = /^\s*(\w+):(\w+)\((.*)\)\s*$/s.exec(parte)
+    return relacion ? [{ alias: relacion[1], tabla: relacion[2], hijas: relaciones(relacion[3]) }] : []
+  })
+}
+
+// Tablas en memoria con lo que usan las rutas de supabase-js. bd.tablas, bd.accesos y bd.subidas se
+// reinician desde cada prueba. llaves da la llave primaria de cada tabla: la que se asigna al insertar
+// (900, 901...) y la que une las relaciones, solo de muchos a uno (contratos.id_reserva → reservas).
+// Las columnas pedidas se ignoran: cada fila sale completa. bd.fallo(consulta) devuelve el error que
+// debe dar esa consulta ({ tabla, accion, operadores }) o null
+export function simularTablas({ llaves }) {
+  const bd = { tablas: {}, accesos: [], subidas: [], fallo: () => null }
+
+  const anidar = (fila, lista) => lista.length === 0 ? fila : {
+    ...fila,
+    ...Object.fromEntries(lista.map(({ alias, tabla, hijas }) => {
+      const llave = llaves[tabla]
+      const relacionada = bd.tablas[tabla]?.find(f => String(f[llave]) === String(fila[llave]))
+      return [alias, relacionada ? anidar(relacionada, hijas) : null]
+    }))
+  }
+
+  function consulta(tabla) {
+    const condiciones = []
+    const estado = { accion: 'select', valores: null, unica: false, cuenta: false, relaciones: [], operadores: [] }
+    const filtro = (operador, condicion) => {
+      estado.operadores.push(operador)
+      condiciones.push(condicion)
+      return q
+    }
+
+    const resolver = () => {
+      bd.accesos.push({ tabla, accion: estado.accion })
+      const error = bd.fallo({ tabla, accion: estado.accion, operadores: estado.operadores })
+      if (error) return { data: null, error }
+
+      if (estado.accion === 'insert') {
+        const filas = estado.valores.map((fila, i) => ({ [llaves[tabla]]: 900 + i, ...fila }))
+        bd.tablas[tabla].push(...filas)
+        return { data: filas, error: null }
+      }
+
+      const elegidas = bd.tablas[tabla].filter(fila => condiciones.every(cumple => cumple(fila)))
+      if (estado.accion === 'update') elegidas.forEach(fila => Object.assign(fila, estado.valores))
+      if (estado.accion === 'delete') bd.tablas[tabla] = bd.tablas[tabla].filter(fila => !elegidas.includes(fila))
+      if (estado.cuenta) return { count: elegidas.length, error: null }
+      const filas = elegidas.map(fila => anidar(fila, estado.relaciones))
+      return { data: estado.unica ? filas[0] ?? null : filas, error: null }
+    }
+
+    const q = {
+      select(columnas, opciones) {
+        estado.cuenta = Boolean(opciones?.head)
+        estado.relaciones = relaciones(columnas)
+        return q
+      },
+      insert(valores) { estado.accion = 'insert'; estado.valores = valores; return q },
+      update(valores) { estado.accion = 'update'; estado.valores = valores; return q },
+      delete() { estado.accion = 'delete'; return q },
+      eq: (campo, valor) => filtro('eq', fila => String(fila[campo]) === String(valor)),
+      neq: (campo, valor) => filtro('neq', fila => String(fila[campo]) !== String(valor)),
+      // Fechas AAAA-MM-DD: comparar el texto equivale a comparar las fechas
+      lte: (campo, valor) => filtro('lte', fila => fila[campo] <= valor),
+      gte: (campo, valor) => filtro('gte', fila => fila[campo] >= valor),
+      in: (campo, lista) => filtro('in', fila => lista.map(String).includes(String(fila[campo]))),
+      maybeSingle() { estado.unica = true; return q },
+      then(siCumple, siFalla) { return Promise.resolve().then(resolver).then(siCumple, siFalla) }
+    }
+    return q
+  }
+
+  const storage = {
+    from: (bucket) => ({
+      upload: async (nombre, _contenido, opciones) => {
+        bd.accesos.push({ tabla: `storage:${bucket}`, accion: 'upload' })
+        bd.subidas.push({ nombre, opciones })
+        return { error: null }
+      },
+      getPublicUrl: (nombre) => {
+        bd.accesos.push({ tabla: `storage:${bucket}`, accion: 'getPublicUrl' })
+        return { data: { publicUrl: `https://simulado/${bucket}/${nombre}` } }
+      },
+      remove: async () => {
+        bd.accesos.push({ tabla: `storage:${bucket}`, accion: 'remove' })
+        return { error: null }
+      }
+    })
+  }
+
+  return { bd, consulta, storage }
+}
+
 // Monta las rutas en un puerto libre mientras corren las pruebas del archivo y devuelve
 // pedir(), que responde { estado, datos }. Un cuerpo FormData se envía como multipart
 export function montarServidor(rutas) {
