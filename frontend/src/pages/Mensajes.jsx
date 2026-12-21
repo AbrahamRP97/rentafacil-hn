@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getMiPerfilComo, getConversacionesPropietario, getConversacionesInquilino } from '../services/api'
+import { remitenteDe } from '../utils/mensajes'
 
 const INTERVALO_ACTUALIZACION = 8000 // 8 segundos
 
@@ -65,7 +66,7 @@ function Mensajes() {
                     <span style={styles.nombreOtraParte}>{nombreOtraParte}</span>
                     <span style={styles.propiedadTitulo}>{conv.propiedad?.titulo}</span>
                     <span style={styles.ultimoMensaje}>
-                      {conv.ultimo_mensaje.remitente === usuario.rol ? 'Tú: ' : ''}
+                      {conv.ultimo_mensaje.remitente === remitenteDe(usuario.rol) ? 'Tú: ' : ''}
                       {conv.ultimo_mensaje.contenido.length > 60
                         ? conv.ultimo_mensaje.contenido.slice(0, 60) + '...'
                         : conv.ultimo_mensaje.contenido}
