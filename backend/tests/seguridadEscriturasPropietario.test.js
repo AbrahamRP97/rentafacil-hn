@@ -17,6 +17,8 @@ let accesos
 let subidas
 let rpcs
 let tablaCaida
+// Hace fallar solo la consulta de cruces de aprobar-reserva, la única que usa neq
+let falloEnCruces
 
 // Ubicaciones: la 5 solo la usa el propietario 1, la 6 solo el 2, la 7 está libre y la 8 la
 // comparten los dos (datos antiguos)
@@ -49,6 +51,7 @@ function reiniciar() {
   subidas = []
   rpcs = []
   tablaCaida = null
+  falloEnCruces = false
 }
 
 // Llave que la base asigna al insertar en cada tabla
@@ -60,7 +63,7 @@ function consulta(tabla) {
 
   const resolver = () => {
     accesos.push({ tabla, accion: estado.accion })
-    if (tabla === tablaCaida) return { data: null, error: { message: 'fallo de la base' } }
+    if (tabla === tablaCaida || (falloEnCruces && estado.conNeq)) return { data: null, error: { message: 'fallo de la base' } }
 
     if (estado.accion === 'insert') {
       const filas = estado.valores.map((fila, i) => ({ [LLAVES[tabla]]: 900 + i, ...fila }))
@@ -81,6 +84,10 @@ function consulta(tabla) {
     update(valores) { estado.accion = 'update'; estado.valores = valores; return q },
     delete() { estado.accion = 'delete'; return q },
     eq(campo, valor) { condiciones.push(fila => String(fila[campo]) === String(valor)); return q },
+    neq(campo, valor) { estado.conNeq = true; condiciones.push(fila => String(fila[campo]) !== String(valor)); return q },
+    // Fechas AAAA-MM-DD: comparar el texto equivale a comparar las fechas
+    lte(campo, valor) { condiciones.push(fila => fila[campo] <= valor); return q },
+    gte(campo, valor) { condiciones.push(fila => fila[campo] >= valor); return q },
     in(campo, lista) { condiciones.push(fila => lista.map(String).includes(String(fila[campo]))); return q },
     maybeSingle() { estado.unica = true; return q },
     then(siCumple, siFalla) { return Promise.resolve().then(resolver).then(siCumple, siFalla) }
@@ -450,6 +457,65 @@ describe('POST /transacciones/aprobar-reserva', () => {
 
   test('acepta 2,000 caracteres de instrucciones y un depósito de 0', async () => {
     assert.equal((await aprobar({ deposito: 0, instrucciones_checkin: 'x'.repeat(2000) })).estado, 200)
+  })
+})
+
+describe('aprobar-reserva: cruce con reservas aprobadas', () => {
+  // La reserva 100 es de la propiedad 10, del 2027-01-01 al 2027-01-10
+  const otraReserva = (cambios) => tablas.reservas.push({
+    id_reserva: 300, id_propiedad: 10, id_inquilino: 1, fecha_inicio: '2027-01-05', fecha_fin: '2027-01-15', estado: 'aprobada', ...cambios
+  })
+  const aprobar = () => pedir('POST', '/transacciones/aprobar-reserva', { token: 'token-dueno', cuerpo: { id_reserva: 100 } })
+
+  for (const [caso, fechas] of [
+    ['se cruza con una aprobada', {}],
+    ['la aprobada termina el día que empieza esta', { fecha_inicio: '2026-12-20', fecha_fin: '2027-01-01' }],
+    ['la aprobada empieza el día que termina esta', { fecha_inicio: '2027-01-10', fecha_fin: '2027-01-20' }]
+  ]) {
+    test(`${caso}: 409 sin llamar a la función`, async () => {
+      otraReserva(fechas)
+      const antes = structuredClone(tablas)
+      const { estado, datos } = await aprobar()
+      assert.equal(estado, 409)
+      assert.equal(datos.error, 'Estas fechas se cruzan con una reserva ya aprobada de esta propiedad')
+      assert.deepEqual(rpcs, [])
+      assert.deepEqual(efectos(), [])
+      assert.deepEqual(tablas, antes)
+    })
+  }
+
+  for (const estado of ['pendiente', 'rechazada', 'cancelada']) {
+    test(`un cruce solo con una reserva ${estado} no bloquea`, async () => {
+      otraReserva({ estado })
+      assert.equal((await aprobar()).estado, 200)
+      assert.equal(rpcs.length, 1)
+    })
+  }
+
+  test('una aprobada de otra propiedad con las mismas fechas no bloquea', async () => {
+    otraReserva({ id_propiedad: 11, fecha_inicio: '2027-01-01', fecha_fin: '2027-01-10' })
+    assert.equal((await aprobar()).estado, 200)
+    assert.equal(rpcs.length, 1)
+  })
+
+  test('sin cruce con la aprobada (días distintos) no bloquea', async () => {
+    otraReserva({ fecha_inicio: '2027-01-11', fecha_fin: '2027-01-20' })
+    assert.equal((await aprobar()).estado, 200)
+  })
+
+  test('la reserva ya aprobada no cuenta como cruce consigo misma', async () => {
+    // Llega a la función, que en la base real la rechaza por no estar pendiente
+    tablas.reservas[0].estado = 'aprobada'
+    assert.equal((await aprobar()).estado, 200)
+    assert.equal(rpcs.length, 1)
+  })
+
+  test('si falla la consulta de cruces: 500 sin llamar a la función', async () => {
+    falloEnCruces = true
+    const { estado, datos } = await aprobar()
+    assert.equal(estado, 500)
+    assert.equal(datos.error, 'fallo de la base')
+    assert.deepEqual(rpcs, [])
   })
 })
 
