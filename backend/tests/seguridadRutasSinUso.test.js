@@ -120,10 +120,6 @@ describe('rutas que el frontend usa: siguen públicas en este PR', () => {
     })
   }
 
-  test('POST /ubicaciones/geocodificar no pide sesión', async () => {
-    // Sin municipio ni dirección responde 400 antes de llamar a Nominatim
-    const { estado } = await pedir('POST', '/ubicaciones/geocodificar', { cuerpo: {} })
-    assert.equal(estado, 400)
-    assert.deepEqual(accesos, [])
-  })
+  // Desde el PR 3, POST /ubicaciones/geocodificar exige sesión de anfitrión: ver
+  // seguridadEscriturasPropietario.test.js
 })

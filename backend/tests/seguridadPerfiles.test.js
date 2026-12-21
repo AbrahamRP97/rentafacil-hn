@@ -91,7 +91,6 @@ const { default: inquilinosRouter } = await import('../src/routes/inquilinos.js'
 const { default: propietariosRouter } = await import('../src/routes/propietarios.js')
 const { default: contratosRouter } = await import('../src/routes/contratos.js')
 const { default: reservasRouter } = await import('../src/routes/reservas.js')
-const { default: propiedadesRouter } = await import('../src/routes/propiedades.js')
 
 let servidor
 let base
@@ -104,7 +103,6 @@ before(async () => {
   app.use('/propietarios', propietariosRouter)
   app.use('/contratos', contratosRouter)
   app.use('/reservas', reservasRouter)
-  app.use('/propiedades', propiedadesRouter)
   await new Promise(listo => { servidor = app.listen(0, '127.0.0.1', listo) })
   base = `http://127.0.0.1:${servidor.address().port}`
 })
@@ -338,44 +336,8 @@ describe('contratos', () => {
   }
 })
 
+// PUT /reservas/:id y PUT /propiedades/:id se prueban en seguridadEscriturasPropietario.test.js
 describe('reservas', () => {
-  const actualizar = (cuerpo, id = 100) => pedir('PUT', `/reservas/${id}`, { cuerpo })
-
-  test('PUT rechaza una reserva pendiente e ignora los demás campos', async () => {
-    const original = { ...tablas.reservas[0] }
-    const { estado, datos } = await actualizar({
-      estado: 'rechazada', id_reserva: 9, id_inquilino: 2, id_propiedad: 20, fecha_inicio: '2030-01-01', fecha_fin: '2030-02-01'
-    })
-    assert.equal(estado, 200)
-    assert.equal(datos.id_reserva, 100)
-    assert.deepEqual(escrituras, [{ tabla: 'reservas', accion: 'update', valores: { estado: 'rechazada' } }])
-    assert.deepEqual(tablas.reservas, [{ ...original, estado: 'rechazada' }])
-  })
-
-  for (const cuerpo of [{ estado: 'aprobada' }, { estado: 'cancelada' }, { estado: 'pendiente' }, {}, { id_inquilino: 2, id_propiedad: 20 }]) {
-    test(`PUT con ${JSON.stringify(cuerpo)} responde 400 y no escribe`, async () => {
-      assert.equal((await actualizar(cuerpo)).estado, 400)
-      assert.equal(escrituras.length, 0)
-    })
-  }
-
-  for (const estado of ['aprobada', 'rechazada', 'cancelada']) {
-    test(`PUT responde 409 si la reserva ya está ${estado}, sin cambiarla`, async () => {
-      tablas.reservas[0].estado = estado
-      const antes = structuredClone(tablas.reservas)
-      const respuesta = await actualizar({ estado: 'rechazada' })
-      assert.equal(respuesta.estado, 409)
-      assert.equal(respuesta.datos.error, 'Solo se puede rechazar una reserva pendiente')
-      assert.deepEqual(tablas.reservas, antes)
-    })
-  }
-
-  test('PUT responde 409 si la reserva no existe', async () => {
-    const antes = structuredClone(tablas.reservas)
-    assert.equal((await actualizar({ estado: 'rechazada' }, 999)).estado, 409)
-    assert.deepEqual(tablas.reservas, antes)
-  })
-
   test('DELETE es solo para el administrador', async () => {
     for (const [token, esperado] of [[undefined, 401], ['token-falso', 401], ['token-ana', 403], ['token-dueno', 403]]) {
       assert.equal((await pedir('DELETE', '/reservas/100', { token })).estado, esperado)
@@ -388,47 +350,9 @@ describe('reservas', () => {
   })
 })
 
-describe('propiedades', () => {
-  // Los mismos campos que envía PanelAdmin.jsx al editar
-  const EDICION = {
-    id_ubicacion: 5, titulo: 'Casa nueva', descripcion: '', tipo: 'casa', precio_mensual: 12500.5, habitaciones: 3, banos: 2,
-    metros_cuadrados: null, acepta_estadias_cortas: false, estancia_minima_noches: 2
-  }
-  const PROTEGIDOS = {
-    id_propiedad: 99, id_propietario: 2, archivada: true, estado: 'disponible', created_at: '2020-01-01', campo_nuevo: 'x'
-  }
-  const actualizar = (cuerpo) => pedir('PUT', '/propiedades/10', { cuerpo })
-
-  test('PUT guarda completo lo que envía el panel, incluidos false, null y texto vacío', async () => {
-    const original = { ...tablas.propiedades[0] }
-    assert.equal((await actualizar(EDICION)).estado, 200)
-    assert.deepEqual(escrituras, [{ tabla: 'propiedades', accion: 'update', valores: EDICION }])
-    assert.deepEqual(tablas.propiedades, [{ ...original, ...EDICION }])
-  })
-
-  test('PUT ignora los campos protegidos', async () => {
-    assert.equal((await actualizar({ ...EDICION, ...PROTEGIDOS })).estado, 200)
-    assert.deepEqual(escrituras[0].valores, EDICION)
-  })
-
-  test('PUT no toca los campos que no se envían', async () => {
-    assert.equal((await actualizar({ titulo: 'Otro' })).estado, 200)
-    assert.deepEqual(escrituras[0].valores, { titulo: 'Otro' })
-  })
-
-  for (const [caso, cuerpo] of [['un cuerpo vacío', {}], ['solo campos protegidos', PROTEGIDOS]]) {
-    test(`PUT con ${caso} responde 400 y no escribe`, async () => {
-      assert.equal((await actualizar(cuerpo)).estado, 400)
-      assert.equal(escrituras.length, 0)
-    })
-  }
-})
-
 // Express 4 entrega {} si no llega cuerpo; Express 5 entregaría undefined
 describe('peticiones sin cuerpo', () => {
   for (const [metodo, ruta, token] of [
-    ['PUT', '/reservas/100'],
-    ['PUT', '/propiedades/10'],
     ['PUT', '/contratos/1'],
     ['POST', '/perfil', 'token-nueva'],
     ['PUT', '/perfil', 'token-ana']

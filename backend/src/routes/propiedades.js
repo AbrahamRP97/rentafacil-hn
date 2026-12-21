@@ -1,6 +1,8 @@
 import { Router } from 'express'
 import supabase from '../db.js'
-import { usuarioDelToken, buscarPropietarioPorAuth } from '../utils/auth.js'
+import {
+  usuarioDelToken, buscarPropietarioPorAuth, soloPropietario, buscarPropiedadDelPropietario, ubicacionUsablePor
+} from '../utils/auth.js'
 
 const router = Router()
 
@@ -31,30 +33,65 @@ router.get('/:id', async (req, res) => {
   res.json(data)
 })
 
-router.post('/', async (req, res) => {
-  const { data, error } = await supabase
-    .from('propiedades')
-    .insert([req.body])
-    .select()
-  if (error) return res.status(500).json({ error: error.message })
-  res.status(201).json(data[0])
+const camposEnviados = (cuerpo) => Object.fromEntries(
+  CAMPOS_EDITABLES.filter(campo => cuerpo[campo] !== undefined).map(campo => [campo, cuerpo[campo]])
+)
+
+const UBICACION_NO_ENCONTRADA = { error: 'Ubicación no encontrada' }
+const PROPIEDAD_NO_ENCONTRADA = { error: 'Propiedad no encontrada' }
+
+// POST — el dueño sale de la sesión; estado y archivada los fija el servidor
+router.post('/', soloPropietario, async (req, res) => {
+  try {
+    const campos = camposEnviados(req.body)
+    if (campos.id_ubicacion === undefined || campos.id_ubicacion === null) {
+      return res.status(400).json({ error: 'id_ubicacion es obligatorio' })
+    }
+
+    const { id_propietario } = req.propietario
+    if (!(await ubicacionUsablePor(id_propietario, campos.id_ubicacion))) {
+      return res.status(404).json(UBICACION_NO_ENCONTRADA)
+    }
+
+    const { data, error } = await supabase
+      .from('propiedades')
+      .insert([{ ...campos, id_propietario, estado: 'disponible', archivada: false }])
+      .select()
+    if (error) return res.status(500).json({ error: error.message })
+    res.status(201).json(data[0])
+  } catch (e) {
+    res.status(500).json({ error: e.message })
+  }
 })
 
-router.put('/:id', async (req, res) => {
-  const cambios = Object.fromEntries(
-    CAMPOS_EDITABLES.filter(campo => req.body[campo] !== undefined).map(campo => [campo, req.body[campo]])
-  )
-  if (Object.keys(cambios).length === 0) {
-    return res.status(400).json({ error: 'No hay cambios para guardar' })
-  }
+router.put('/:id', soloPropietario, async (req, res) => {
+  try {
+    const cambios = camposEnviados(req.body)
+    if (Object.keys(cambios).length === 0) {
+      return res.status(400).json({ error: 'No hay cambios para guardar' })
+    }
 
-  const { data, error } = await supabase
-    .from('propiedades')
-    .update(cambios)
-    .eq('id_propiedad', req.params.id)
-    .select()
-  if (error) return res.status(500).json({ error: error.message })
-  res.json(data[0])
+    const { id_propietario } = req.propietario
+    const prop = await buscarPropiedadDelPropietario(id_propietario, req.params.id)
+    if (!prop) return res.status(404).json(PROPIEDAD_NO_ENCONTRADA)
+
+    // El panel reenvía siempre la ubicación actual: solo se comprueba si cambia, porque hay
+    // datos antiguos con ubicaciones compartidas entre dueños
+    const cambiaUbicacion = 'id_ubicacion' in cambios && Number(cambios.id_ubicacion) !== prop.id_ubicacion
+    if (cambiaUbicacion && !(await ubicacionUsablePor(id_propietario, cambios.id_ubicacion))) {
+      return res.status(404).json(UBICACION_NO_ENCONTRADA)
+    }
+
+    const { data, error } = await supabase
+      .from('propiedades')
+      .update(cambios)
+      .eq('id_propiedad', prop.id_propiedad)
+      .select()
+    if (error) return res.status(500).json({ error: error.message })
+    res.json(data[0])
+  } catch (e) {
+    res.status(500).json({ error: e.message })
+  }
 })
 
 // DELETE /:id — elimina la propiedad del listado.

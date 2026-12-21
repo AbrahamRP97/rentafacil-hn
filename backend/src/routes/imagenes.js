@@ -1,16 +1,47 @@
 import { Router } from 'express'
+import { randomUUID } from 'node:crypto'
 import multer from 'multer'
 import supabase from '../db.js'
-import { soloAdmin } from '../utils/auth.js'
+import { soloAdmin, soloPropietario, buscarPropiedadDelPropietario } from '../utils/auth.js'
+import { tipoDeImagen } from '../utils/tipoImagen.js'
 
 const router = Router()
 
+// El panel envía un archivo (imagen) y dos campos (id_propiedad y es_portada)
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 } // 5 MB por imagen
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5, fieldSize: 1024 } // 5 MB por imagen
 })
 
 const BUCKET = 'imagenes-propiedades'
+const IMAGEN_NO_ENCONTRADA = { error: 'Imagen no encontrada' }
+
+// Imagen solo si es de una propiedad del propietario. Ajena o inexistente: null en ambos casos
+async function buscarImagenDelPropietario(idPropietario, idImagen) {
+  const id = Number(idImagen)
+  if (!Number.isInteger(id) || id <= 0) return null
+  const { data: imagen, error } = await supabase
+    .from('imagenes_propiedad')
+    .select('id_imagen, id_propiedad')
+    .eq('id_imagen', id)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  if (!imagen) return null
+  return (await buscarPropiedadDelPropietario(idPropietario, imagen.id_propiedad)) ? imagen : null
+}
+
+// Multer con errores en JSON: sin esto, un archivo demasiado grande da un 500 en HTML
+function leerFormulario(req, res, next) {
+  upload.single('imagen')(req, res, (err) => {
+    if (err) {
+      const grande = err.code === 'LIMIT_FILE_SIZE'
+      return res.status(grande ? 413 : 400).json({
+        error: grande ? 'La imagen no puede pesar más de 5 MB' : 'No se pudo leer el formulario'
+      })
+    }
+    next()
+  })
+}
 
 // GET — obtener imágenes de una propiedad
 router.get('/:id_propiedad', async (req, res) => {
@@ -42,20 +73,28 @@ router.post('/', soloAdmin, async (req, res) => {
 
 // POST /upload — subir UN archivo real. El frontend llama esta ruta una vez por
 // cada archivo seleccionado (en paralelo) para soportar selección múltiple.
-router.post('/upload', upload.single('imagen'), async (req, res) => {
+// La sesión y el rol se comprueban antes de leer el archivo; la propiedad, al terminar de leer el
+// formulario (el panel envía id_propiedad después del archivo) y antes de tocar Storage
+router.post('/upload', soloPropietario, leerFormulario, async (req, res) => {
   try {
-    const { id_propiedad, es_portada } = req.body
+    const { es_portada } = req.body
     const file = req.file
 
-    if (!id_propiedad) return res.status(400).json({ error: 'id_propiedad es obligatorio' })
-    if (!file) return res.status(400).json({ error: 'No se recibió ningún archivo' })
+    if (!req.body.id_propiedad) return res.status(400).json({ error: 'id_propiedad es obligatorio' })
 
-    const extension = file.originalname.split('.').pop()
-    const nombreArchivo = `propiedad-${id_propiedad}-${Date.now()}-${Math.round(Math.random() * 1e6)}.${extension}`
+    const prop = await buscarPropiedadDelPropietario(req.propietario.id_propietario, req.body.id_propiedad)
+    if (!prop) return res.status(404).json({ error: 'Propiedad no encontrada' })
+
+    if (!file) return res.status(400).json({ error: 'No se recibió ningún archivo' })
+    const tipo = tipoDeImagen(file.buffer)
+    if (!tipo) return res.status(400).json({ error: 'La imagen debe ser JPG, PNG o WEBP' })
+
+    const id_propiedad = prop.id_propiedad
+    const nombreArchivo = `propiedad-${id_propiedad}-${Date.now()}-${randomUUID()}.${tipo.extension}`
 
     const { error: errorSubida } = await supabase.storage
       .from(BUCKET)
-      .upload(nombreArchivo, file.buffer, { contentType: file.mimetype, upsert: false })
+      .upload(nombreArchivo, file.buffer, { contentType: tipo.contentType, upsert: false })
 
     if (errorSubida) {
       return res.status(500).json({ error: `Error al subir el archivo: ${errorSubida.message}` })
@@ -86,19 +125,10 @@ router.post('/upload', upload.single('imagen'), async (req, res) => {
 })
 
 // PUT /:id_imagen/portada — marcar una imagen existente como portada
-router.put('/:id_imagen/portada', async (req, res) => {
+router.put('/:id_imagen/portada', soloPropietario, async (req, res) => {
   try {
-    const { id_imagen } = req.params
-
-    const { data: imagen, error: errorBusqueda } = await supabase
-      .from('imagenes_propiedad')
-      .select('id_propiedad')
-      .eq('id_imagen', id_imagen)
-      .single()
-
-    if (errorBusqueda || !imagen) {
-      return res.status(404).json({ error: 'Imagen no encontrada' })
-    }
+    const imagen = await buscarImagenDelPropietario(req.propietario.id_propietario, req.params.id_imagen)
+    if (!imagen) return res.status(404).json(IMAGEN_NO_ENCONTRADA)
 
     await supabase
       .from('imagenes_propiedad')
@@ -108,7 +138,7 @@ router.put('/:id_imagen/portada', async (req, res) => {
     const { data, error } = await supabase
       .from('imagenes_propiedad')
       .update({ es_portada: true })
-      .eq('id_imagen', id_imagen)
+      .eq('id_imagen', imagen.id_imagen)
       .select()
 
     if (error) return res.status(500).json({ error: error.message })
@@ -119,14 +149,21 @@ router.put('/:id_imagen/portada', async (req, res) => {
 })
 
 // DELETE — eliminar una imagen
-router.delete('/:id_imagen', async (req, res) => {
-  const { error } = await supabase
-    .from('imagenes_propiedad')
-    .delete()
-    .eq('id_imagen', req.params.id_imagen)
+router.delete('/:id_imagen', soloPropietario, async (req, res) => {
+  try {
+    const imagen = await buscarImagenDelPropietario(req.propietario.id_propietario, req.params.id_imagen)
+    if (!imagen) return res.status(404).json(IMAGEN_NO_ENCONTRADA)
 
-  if (error) return res.status(500).json({ error: error.message })
-  res.json({ message: 'Imagen eliminada correctamente' })
+    const { error } = await supabase
+      .from('imagenes_propiedad')
+      .delete()
+      .eq('id_imagen', imagen.id_imagen)
+
+    if (error) return res.status(500).json({ error: error.message })
+    res.json({ message: 'Imagen eliminada correctamente' })
+  } catch (err) {
+    res.status(500).json({ error: 'Error inesperado al eliminar la imagen' })
+  }
 })
 
 export default router

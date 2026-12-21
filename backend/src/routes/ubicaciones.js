@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import supabase from '../db.js'
-import { soloAdmin } from '../utils/auth.js'
+import { soloAdmin, soloPropietario, ubicacionUsablePor } from '../utils/auth.js'
 
 const router = Router()
 
@@ -46,7 +46,8 @@ router.get('/', soloAdmin, async (req, res) => {
 })
 
 // POST /geocodificar — ayuda para pre-colocar el pin a partir de la dirección escrita.
-router.post('/geocodificar', async (req, res) => {
+// Solo anfitriones: si no, sería un proxy abierto a Nominatim
+router.post('/geocodificar', soloPropietario, async (req, res) => {
   const { departamento = '', municipio = '', direccion = '' } = req.body
 
   if (!municipio.trim() && !direccion.trim()) {
@@ -83,7 +84,7 @@ router.get('/:id', async (req, res) => {
 })
 
 // POST — crea la ubicación.
-router.post('/', async (req, res) => {
+router.post('/', soloPropietario, async (req, res) => {
   const { departamento, municipio, direccion, codigo_postal = null } = req.body
 
   if (!departamento || !municipio || !direccion) {
@@ -115,7 +116,8 @@ router.post('/', async (req, res) => {
 })
 
 
-router.put('/:id', async (req, res) => {
+// PUT — solo si la ubicación la usa al menos una propiedad del usuario y ninguna de otro
+router.put('/:id', soloPropietario, async (req, res) => {
   const cambios = {}
   for (const campo of CAMPOS_EDITABLES) {
     if (campo in req.body) cambios[campo] = req.body[campo]
@@ -132,15 +134,23 @@ router.put('/:id', async (req, res) => {
     return res.status(400).json({ error: 'No hay campos válidos para actualizar' })
   }
 
-  const { data, error } = await supabase
-    .from('ubicaciones')
-    .update(cambios)
-    .eq('id_ubicacion', req.params.id)
-    .select()
+  try {
+    if (!(await ubicacionUsablePor(req.propietario.id_propietario, req.params.id, { ligada: true }))) {
+      return res.status(404).json({ error: 'Ubicación no encontrada' })
+    }
 
-  if (error) return res.status(500).json({ error: error.message })
-  if (!data || data.length === 0) return res.status(404).json({ error: 'Ubicación no encontrada' })
-  res.json(data[0])
+    const { data, error } = await supabase
+      .from('ubicaciones')
+      .update(cambios)
+      .eq('id_ubicacion', req.params.id)
+      .select()
+
+    if (error) return res.status(500).json({ error: error.message })
+    if (!data || data.length === 0) return res.status(404).json({ error: 'Ubicación no encontrada' })
+    res.json(data[0])
+  } catch (e) {
+    res.status(500).json({ error: e.message })
+  }
 })
 
 router.delete('/:id', soloAdmin, async (req, res) => {
