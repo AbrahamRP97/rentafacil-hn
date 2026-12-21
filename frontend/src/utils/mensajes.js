@@ -5,8 +5,9 @@ const nombreCompleto = (persona) =>
   (persona ? [persona.nombre, persona.apellido].filter(Boolean).join(' ') || null : null)
 
 // Nombre de la otra parte según la lista propia de conversaciones, que ya trae su nombre y apellido.
-// Los ids de la URL llegan como texto
+// Los ids de la URL llegan como texto. Si la lista no es un arreglo (respuesta inesperada), null
 export function nombreOtraParte(conversaciones, idPropiedad, idOtro, rol) {
+  if (!Array.isArray(conversaciones)) return null
   const esAnfitrion = rol === 'anfitrion'
   const conversacion = conversaciones.find(c =>
     c.id_propiedad === Number(idPropiedad) &&
