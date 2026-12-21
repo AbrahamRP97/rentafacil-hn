@@ -17,3 +17,15 @@ export function validarImagenes(archivos, { maxMB = 5 } = {}) {
   }
   return null
 }
+
+// Archivos que no se subieron, a partir de los resultados de Promise.allSettled (en el mismo orden)
+export const fallosDeSubida = (archivos, resultados) =>
+  resultados.flatMap((resultado, i) => (resultado.status === 'rejected'
+    ? [{ nombre: archivos[i].name, motivo: resultado.reason?.response?.data?.error || 'no se pudo subir' }]
+    : []))
+
+export const avisoImagenesFallidas = (fallos) => {
+  if (fallos.length === 0) return null
+  const detalle = fallos.map(f => `${f.nombre}: ${f.motivo}`).join('; ')
+  return `La propiedad se creó, pero no se pudieron subir algunas imágenes: ${detalle}. Puedes agregarlas desde «Gestionar Imagenes».`
+}

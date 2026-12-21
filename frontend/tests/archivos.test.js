@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validarImagenes } from '../src/utils/archivos.js'
+import { validarImagenes, fallosDeSubida, avisoImagenesFallidas } from '../src/utils/archivos.js'
 
 const MB = 1024 * 1024
 const archivo = (name, type, size = 1000) => ({ name, type, size })
@@ -50,5 +50,44 @@ describe('validarImagenes', () => {
       archivo('grande.png', 'image/png', 6 * MB),
       archivo('anim.gif', 'image/gif')
     ])).toBe('grande.png: pesa más de 5 MB')
+  })
+})
+
+describe('fallos al subir las imágenes de una propiedad nueva', () => {
+  const archivos = [archivo('sala.jpg', 'image/jpeg'), archivo('cocina.png', 'image/png'), archivo('patio.webp', 'image/webp')]
+  const bien = { status: 'fulfilled', value: { data: {} } }
+  const conMensaje = (error) => ({ status: 'rejected', reason: { response: { status: 400, data: { error } } } })
+  const deRed = { status: 'rejected', reason: new Error('Network Error') }
+
+  it('todas bien: sin fallos ni aviso', () => {
+    const fallos = fallosDeSubida(archivos, [bien, bien, bien])
+    expect(fallos).toEqual([])
+    expect(avisoImagenesFallidas(fallos)).toBeNull()
+  })
+
+  it('una falla con mensaje del servidor: se nombra con ese motivo', () => {
+    const fallos = fallosDeSubida(archivos, [bien, conMensaje('La imagen debe ser JPG, PNG o WEBP'), bien])
+    expect(fallos).toEqual([{ nombre: 'cocina.png', motivo: 'La imagen debe ser JPG, PNG o WEBP' }])
+    expect(avisoImagenesFallidas(fallos)).toBe(
+      'La propiedad se creó, pero no se pudieron subir algunas imágenes: cocina.png: La imagen debe ser JPG, PNG o WEBP. ' +
+      'Puedes agregarlas desde «Gestionar Imagenes».'
+    )
+  })
+
+  it('una falla sin mensaje del servidor: motivo genérico', () => {
+    expect(fallosDeSubida(archivos, [deRed, bien, bien])).toEqual([{ nombre: 'sala.jpg', motivo: 'no se pudo subir' }])
+  })
+
+  it('varias fallan: todas aparecen, en orden', () => {
+    const fallos = fallosDeSubida(archivos, [conMensaje('La imagen no puede pesar más de 5 MB'), bien, deRed])
+    expect(fallos.map(f => f.nombre)).toEqual(['sala.jpg', 'patio.webp'])
+    expect(avisoImagenesFallidas(fallos)).toContain(
+      'sala.jpg: La imagen no puede pesar más de 5 MB; patio.webp: no se pudo subir.'
+    )
+  })
+
+  it('ninguna imagen: sin fallos ni aviso', () => {
+    expect(fallosDeSubida([], [])).toEqual([])
+    expect(avisoImagenesFallidas([])).toBeNull()
   })
 })
