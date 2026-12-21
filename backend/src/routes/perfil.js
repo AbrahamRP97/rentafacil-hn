@@ -2,15 +2,17 @@ import { Router } from 'express'
 import multer from 'multer'
 import supabase from '../db.js'
 import { usuarioDelToken, buscarPropietarioPorAuth, buscarInquilinoPorAuth } from '../utils/auth.js'
+import { tipoDeImagen } from '../utils/tipoImagen.js'
+import { leerArchivo } from '../utils/subidas.js'
 
 const router = Router()
 const BUCKET = 'fotos-perfil'
-const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp']
 const FORMATO_TELEFONO = /^[0-9+\-\s()]{7,20}$/
 
+// MiPerfil.jsx envía solo el archivo (foto)
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 3 * 1024 * 1024 } // 3 MB
+  limits: { fileSize: 3 * 1024 * 1024, files: 1, fields: 5, fieldSize: 1024 } // 3 MB
 })
 
 // «Mi perfil» muestra este mensaje tal cual: el detalle técnico queda solo en el registro del servidor
@@ -154,18 +156,8 @@ router.put('/', async (req, res) => {
   }
 })
 
-// POST /api/perfil/foto — subir o reemplazar la foto de perfil
-router.post('/foto', (req, res, next) => {
-  upload.single('foto')(req, res, (err) => {
-    if (err) {
-      const grande = err.code === 'LIMIT_FILE_SIZE'
-      return res.status(grande ? 413 : 400).json({
-        error: grande ? 'La foto no puede pesar más de 3 MB' : 'No se pudo leer la imagen'
-      })
-    }
-    next()
-  })
-}, async (req, res) => {
+// Sesión y perfil antes de leer la foto: sin ellos, Multer no llega a leer el archivo
+async function exigirPerfilPropio(req, res, next) {
   try {
     const user = await usuarioDelToken(req)
     if (!user) return res.status(401).json({ error: 'Inicia sesión para cambiar tu foto' })
@@ -173,20 +165,30 @@ router.post('/foto', (req, res, next) => {
     const encontrado = await buscarPerfil(user)
     if (!encontrado) return res.status(404).json({ error: 'No se encontró tu perfil' })
 
+    req.usuario = user
+    req.perfilEncontrado = encontrado
+    next()
+  } catch (e) {
+    res.status(500).json({ error: e.message })
+  }
+}
+
+// POST /api/perfil/foto — subir o reemplazar la foto de perfil
+router.post('/foto', exigirPerfilPropio, leerArchivo(upload, 'foto', 'La foto no puede pesar más de 3 MB'), async (req, res) => {
+  try {
+    const { usuario: user, perfilEncontrado: encontrado } = req
+
     const file = req.file
     if (!file) return res.status(400).json({ error: 'No se recibió ninguna imagen' })
-    if (!TIPOS_PERMITIDOS.includes(file.mimetype)) {
-      return res.status(400).json({ error: 'La foto debe ser JPG, PNG o WEBP' })
-    }
+    const tipo = tipoDeImagen(file.buffer)
+    if (!tipo) return res.status(400).json({ error: 'La foto debe ser JPG, PNG o WEBP' })
 
     const anterior = (encontrado.perfil.foto_url || '').split(`/${BUCKET}/`)[1]
-
-    const extension = file.mimetype === 'image/png' ? 'png' : file.mimetype === 'image/webp' ? 'webp' : 'jpg'
-    const nombreArchivo = `${user.id}-${Date.now()}.${extension}`
+    const nombreArchivo = `${user.id}-${Date.now()}.${tipo.extension}`
 
     const { error: errorSubida } = await supabase.storage
       .from(BUCKET)
-      .upload(nombreArchivo, file.buffer, { contentType: file.mimetype, upsert: false })
+      .upload(nombreArchivo, file.buffer, { contentType: tipo.contentType, upsert: false })
     if (errorSubida) return res.status(500).json({ error: `Error al subir la foto: ${errorSubida.message}` })
 
     const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(nombreArchivo)
