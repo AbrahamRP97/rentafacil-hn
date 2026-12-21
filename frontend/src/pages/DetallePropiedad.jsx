@@ -291,12 +291,11 @@ function DetallePropiedad() {
           <div style={styles.propietario}>
             <h3>Propietario</h3>
             <p>👤 {propietario.nombre} {propietario.apellido}</p>
-            <p>
-              📧 <a href={`mailto:${propietario.email}?subject=Consulta sobre ${propiedad.titulo}`} style={styles.link}>
-                {propietario.email}
-              </a>
-              {' '}(contacto manual desde tu correo)
-            </p>
+            {!usuario && (
+              <p style={styles.avisoLogin}>
+                <Link to="/login" style={styles.link}>Inicia sesión</Link> como inquilino para escribirle al anfitrión.
+              </p>
+            )}
             {usuario && usuario.rol === 'inquilino' && (
               <Link to={`/mensajes/${id}/${propiedad.id_propietario}`} className="btn btn-secundario btn-block">
                 💬 Enviar mensaje por el chat interno
