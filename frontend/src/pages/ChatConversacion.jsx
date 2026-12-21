@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getMiPerfilComo, getPropietario, getInquilino, getPropiedad,
+import { getMiPerfilComo, getPropiedad, getConversacionesPropietario, getConversacionesInquilino,
   getMensajesConversacion, enviarMensaje, marcarMensajesLeidos } from '../services/api'
-import { remitenteDe, mensajeErrorEnvio } from '../utils/mensajes'
+import { remitenteDe, mensajeErrorEnvio, nombreOtraParte, nombreDesdePropiedad } from '../utils/mensajes'
 
 const INTERVALO_ACTUALIZACION = 5000 // 5 segundos
 
@@ -12,7 +12,7 @@ function ChatConversacion() {
   const { usuario } = useAuth()
 
   const [perfilActual, setPerfilActual] = useState(null)
-  const [otraParte, setOtraParte] = useState(null)
+  const [nombreOtro, setNombreOtro] = useState(null)
   const [propiedad, setPropiedad] = useState(null)
   const [mensajes, setMensajes] = useState([])
   const [texto, setTexto] = useState('')
@@ -27,12 +27,34 @@ function ChatConversacion() {
 
   useEffect(() => {
     if (!usuario) return
-    getMiPerfilComo(usuario.rol).then(setPerfilActual).catch(() => setPerfilActual(null))
+    let cancelado = false
 
-    const cargarOtraParte = usuario.rol === 'anfitrion' ? getInquilino : getPropietario
-    cargarOtraParte(id_otro).then(res => setOtraParte(res.data)).catch(() => setOtraParte(null))
+    const leerPropiedad = getPropiedad(id_propiedad).then(res => res.data).catch(() => null)
+    leerPropiedad.then(datos => { if (!cancelado) setPropiedad(datos) })
 
-    getPropiedad(id_propiedad).then(res => setPropiedad(res.data)).catch(() => setPropiedad(null))
+    // Nombre de la otra parte sin leer su perfil completo: primero la lista propia de conversaciones;
+    // si aún no hay conversación, el inquilino lo toma del dueño de la propiedad. Si no, «Usuario»
+    const resolverNombre = async (perfil) => {
+      if (!perfil) return null
+      const lista = await (usuario.rol === 'anfitrion'
+        ? getConversacionesPropietario(perfil.id_propietario)
+        : getConversacionesInquilino(perfil.id_inquilino)
+      ).then(res => res.data).catch(() => [])
+      const desdeLista = nombreOtraParte(lista, id_propiedad, id_otro, usuario.rol)
+      if (desdeLista || usuario.rol === 'anfitrion') return desdeLista
+      return nombreDesdePropiedad(await leerPropiedad, id_otro)
+    }
+
+    getMiPerfilComo(usuario.rol)
+      .catch(() => null)
+      .then(async (perfil) => {
+        if (cancelado) return
+        setPerfilActual(perfil)
+        const nombre = await resolverNombre(perfil)
+        if (!cancelado) setNombreOtro(nombre || 'Usuario')
+      })
+
+    return () => { cancelado = true }
   }, [usuario, id_otro, id_propiedad])
 
   useEffect(() => {
@@ -94,7 +116,6 @@ function ChatConversacion() {
   }
 
   const remitentePropio = remitenteDe(usuario?.rol)
-  const nombreOtraParte = otraParte ? `${otraParte.nombre} ${otraParte.apellido}` : 'Cargando...'
 
   if (loading) return <p style={styles.mensajeCarga}>Cargando conversación...</p>
 
@@ -105,7 +126,7 @@ function ChatConversacion() {
       <div style={styles.card}>
         <div style={styles.header}>
           <div>
-            <h3 style={styles.nombreHeader}>{nombreOtraParte}</h3>
+            <h3 style={styles.nombreHeader}>{nombreOtro ?? 'Cargando...'}</h3>
             {propiedad && <p style={styles.propiedadHeader}>{propiedad.titulo}</p>}
           </div>
         </div>
