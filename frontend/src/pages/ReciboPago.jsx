@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import { getPagos, getContrato, getPropiedad, getInquilino } from '../services/api'
+import { getPagos, getDocumentoContrato } from '../services/api'
 import { montoALetras } from '../utils/numeroALetras'
 
 const formatoFecha = (valor) =>
@@ -18,12 +17,9 @@ const NOMBRE_METODO = {
 
 function ReciboPago() {
   const { id_pago } = useParams()
-  const { usuario } = useAuth()
 
   const [pago, setPago] = useState(null)
-  const [contrato, setContrato] = useState(null)
-  const [propiedad, setPropiedad] = useState(null)
-  const [inquilino, setInquilino] = useState(null)
+  const [doc, setDoc] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -35,16 +31,11 @@ function ReciboPago() {
         const encontrado = resPagos.data.find(p => String(p.id_pago) === String(id_pago))
         if (!encontrado) throw new Error('no-encontrado')
 
-        const resContrato = await getContrato(encontrado.id_contrato)
-        const [resPropiedad, resInquilino] = await Promise.all([
-          getPropiedad(resContrato.data.RESERVAS?.id_propiedad),
-          getInquilino(resContrato.data.RESERVAS?.id_inquilino)
-        ])
+        // Si no eres parte del contrato, el servidor responde 404 y se muestra el error
+        const resDoc = await getDocumentoContrato(encontrado.id_contrato)
         if (cancelado) return
         setPago(encontrado)
-        setContrato(resContrato.data)
-        setPropiedad(resPropiedad.data)
-        setInquilino(resInquilino.data)
+        setDoc(resDoc.data)
       } catch {
         if (!cancelado) setError('No se pudo cargar el recibo')
       } finally {
@@ -58,13 +49,7 @@ function ReciboPago() {
   if (loading) return <p style={styles.mensaje}>Cargando recibo...</p>
   if (error || !pago) return <p style={styles.mensaje}>{error || 'Recibo no encontrado'}</p>
 
-  const propietario = propiedad?.PROPIETARIOS
-  const esElPropietario = propietario?.auth_user_id && propietario.auth_user_id === usuario?.id
-  const esElInquilino = inquilino?.auth_user_id && inquilino.auth_user_id === usuario?.id
-
-  if (!esElPropietario && !esElInquilino) {
-    return <p style={styles.mensaje}>Solo el propietario y el inquilino de este pago pueden ver el recibo.</p>
-  }
+  const { contrato, propiedad, propietario, inquilino } = doc
 
   if (pago.estado !== 'completado') {
     return (
@@ -96,7 +81,7 @@ function ReciboPago() {
       `}</style>
 
       <div className="no-imprimir" style={styles.acciones}>
-        <Link to={usuario?.rol === 'anfitrion' ? '/admin' : '/mis-reservas'} style={styles.volver}>← Volver</Link>
+        <Link to={doc.rol === 'propietario' ? '/admin' : '/mis-reservas'} style={styles.volver}>← Volver</Link>
         <button onClick={() => window.print()} className="btn btn-secundario">
           🖨️ Descargar / Imprimir recibo (PDF)
         </button>
