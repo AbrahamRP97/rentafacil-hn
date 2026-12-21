@@ -1,6 +1,8 @@
 import { Router } from 'express'
 import supabase from '../db.js'
-import { soloAdmin, soloInquilino, buscarContratoDelInquilino } from '../utils/auth.js'
+import {
+  soloAdmin, soloInquilino, soloConPerfil, buscarContratoDelInquilino, buscarContratoDeLasPartes
+} from '../utils/auth.js'
 
 const router = Router()
 
@@ -20,6 +22,40 @@ router.get('/:id', async (req, res) => {
     .single()
   if (error) return res.status(404).json({ error: 'Contrato no encontrado' })
   res.json(data)
+})
+
+const CONTRATO_NO_ENCONTRADO = { error: 'Contrato no encontrado' }
+
+// Lo que muestran ContratoDigital y ReciboPago, sin auth_user_id, fotos ni ids internos
+const COLUMNAS_DOCUMENTO = `id_contrato, estado, fecha_inicio, fecha_fin, monto_mensual, monto_total, deposito,
+  instrucciones_checkin, terminos_aceptados, nombre_firma, fecha_aceptacion, created_at,
+  RESERVAS:reservas(
+    INQUILINOS:inquilinos(nombre, apellido, dni, email, telefono),
+    PROPIEDADES:propiedades(titulo, descripcion, tipo, habitaciones, banos, metros_cuadrados,
+      UBICACIONES:ubicaciones(direccion, municipio, departamento),
+      PROPIETARIOS:propietarios(nombre, apellido, dni, email, telefono)))`
+
+// GET /:id/documento — el contrato con sus partes, solo para ellas. Sirve también si está cancelado o finalizado
+router.get('/:id/documento', soloConPerfil, async (req, res) => {
+  try {
+    const partes = await buscarContratoDeLasPartes(req.perfiles, req.params.id)
+    if (!partes) return res.status(404).json(CONTRATO_NO_ENCONTRADO)
+
+    // Los datos personales se leen solo después de comprobar que eres parte
+    const { data, error } = await supabase
+      .from('contratos')
+      .select(COLUMNAS_DOCUMENTO)
+      .eq('id_contrato', partes.contrato.id_contrato)
+      .maybeSingle()
+    if (error) throw new Error(error.message)
+    const { RESERVAS: reserva, ...contrato } = data || {}
+    if (!reserva?.PROPIEDADES || !reserva.INQUILINOS) return res.status(404).json(CONTRATO_NO_ENCONTRADO)
+
+    const { UBICACIONES: ubicacion, PROPIETARIOS: propietario, ...propiedad } = reserva.PROPIEDADES
+    res.json({ rol: partes.rol, contrato, propiedad: { ...propiedad, ubicacion }, propietario, inquilino: reserva.INQUILINOS })
+  } catch (e) {
+    res.status(500).json({ error: e.message })
+  }
 })
 
 router.post('/', soloAdmin, async (req, res) => {

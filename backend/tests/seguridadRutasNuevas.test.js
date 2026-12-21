@@ -6,16 +6,30 @@ import { simularBase, simularTablas, montarServidor } from './soporte/baseSimula
 import { fechaHonduras } from '../src/utils/fechas.js'
 
 const USUARIOS = {
-  'token-ana': { id: 'auth-ana', email: 'ana@prueba.hn' }
+  'token-ana': { id: 'auth-ana', email: 'ana@prueba.hn' },
+  'token-beto': { id: 'auth-beto', email: 'beto@prueba.hn' },
+  'token-dueno': { id: 'auth-dueno', email: 'dueno@prueba.hn' },
+  'token-otro': { id: 'auth-otro', email: 'otro@prueba.hn' },
+  'token-doble': { id: 'auth-doble', email: 'doble@prueba.hn' },
+  'token-admin': { id: 'auth-admin', email: 'admin@prueba.hn', app_metadata: { es_admin: true } }
 }
 
 // Con proyectarColumnas solo sale lo que la ruta pide: así se comprueba que no viajan datos personales
 const { bd, consulta, storage } = simularTablas({
   llaves: {
-    propietarios: 'id_propietario', inquilinos: 'id_inquilino', propiedades: 'id_propiedad', reservas: 'id_reserva'
+    propietarios: 'id_propietario', inquilinos: 'id_inquilino', propiedades: 'id_propiedad', reservas: 'id_reserva',
+    contratos: 'id_contrato', ubicaciones: 'id_ubicacion'
   },
   proyectarColumnas: true
 })
+
+// GET /contratos/:id (la ruta vieja) usa single(), que simularTablas no tiene. Aquí solo se pide un
+// contrato que existe, así que basta con maybeSingle()
+const consultaConSingle = (tabla) => {
+  const q = consulta(tabla)
+  q.single = () => q.maybeSingle()
+  return q
+}
 
 // El día anterior a una fecha AAAA-MM-DD, calculado sobre el texto: no depende de la zona horaria local
 function diaAnterior(texto) {
@@ -29,6 +43,11 @@ const AYER = diaAnterior(HOY)
 let tablas
 let accesos
 let tablaCaida
+// Con un número, el acceso a contratos con ese orden (1, 2...) falla; con borrarEnAcceso, en ese acceso
+// el contrato 1 desaparece antes de leerse, como si se borrara entre las dos consultas
+let falloEnAccesoContratos
+let borrarEnAcceso
+let accesosContratos
 
 const persona = (nombre, apellido, auth) => ({
   nombre, apellido, auth_user_id: auth, email: `${auth}@prueba.hn`, dni: `0801-${auth}`, telefono: '9999-0000',
@@ -38,23 +57,46 @@ const persona = (nombre, apellido, auth) => ({
 const reserva = (id_reserva, id_propiedad, fecha_inicio, fecha_fin, estado) =>
   ({ id_reserva, id_propiedad, id_inquilino: 1, fecha_inicio, fecha_fin, estado, created_at: '2026-12-01T10:00:00.000Z' })
 
+const propiedad = (id_propiedad, id_propietario, id_ubicacion, titulo, archivada = false) => ({
+  id_propiedad, id_propietario, id_ubicacion, titulo, archivada, descripcion: `Descripción de ${titulo}`, tipo: 'casa',
+  habitaciones: 3, banos: 2, metros_cuadrados: 120, precio_mensual: 12000, estado: 'disponible', estancia_minima_noches: 1
+})
+
+const ubicacion = (id_ubicacion, direccion) => ({
+  id_ubicacion, direccion, municipio: 'Distrito Central', departamento: 'Francisco Morazán',
+  codigo_postal: '11101', latitud: 14.1, longitud: -87.2
+})
+
+const contrato = (id_contrato, id_reserva, estado) => ({
+  id_contrato, id_reserva, estado, fecha_inicio: '2099-05-01', fecha_fin: '2099-05-10', monto_mensual: 12000,
+  monto_total: 4000, deposito: 1000, instrucciones_checkin: 'Llave con el vigilante', terminos_aceptados: false,
+  nombre_firma: null, fecha_aceptacion: null, created_at: '2026-12-01T10:00:00.000Z', updated_at: '2026-12-02T10:00:00.000Z'
+})
+
 // La 10 tiene reservas de todos los estados y fechas, desordenadas a propósito. La 11 está archivada,
-// la 12 no tiene reservas y la 20 es de otro dueño
+// la 12 no tiene reservas y la 20 es de otro dueño. Las reservas 200 a 203 son de los contratos y
+// están canceladas, así que no cambian la ocupación. La cuenta doble es la inquilina 3 y la propietaria 3
 function reiniciar() {
   tablas = {
     propietarios: [
       { id_propietario: 1, ...persona('Dora', 'Dueña', 'auth-dueno') },
-      { id_propietario: 2, ...persona('Omar', 'Otro', 'auth-otro') }
+      { id_propietario: 2, ...persona('Omar', 'Otro', 'auth-otro') },
+      { id_propietario: 3, ...persona('Dani', 'Doble', 'auth-doble') }
     ],
     inquilinos: [
-      { id_inquilino: 1, ...persona('Ana', 'Paz', 'auth-ana') }
+      { id_inquilino: 1, ...persona('Ana', 'Paz', 'auth-ana') },
+      { id_inquilino: 2, ...persona('Beto', 'Cruz', 'auth-beto') },
+      { id_inquilino: 3, ...persona('Dani', 'Doble', 'auth-doble') }
     ],
+    ubicaciones: [ubicacion(5, 'Colonia Palmira'), ubicacion(6, 'Colonia Kennedy')],
     propiedades: [
-      { id_propiedad: 10, id_propietario: 1, titulo: 'Casa Centro', archivada: false },
-      { id_propiedad: 11, id_propietario: 1, titulo: 'Casa Vieja', archivada: true },
-      { id_propiedad: 12, id_propietario: 1, titulo: 'Casa Nueva', archivada: false },
-      { id_propiedad: 20, id_propietario: 2, titulo: 'Apartamento Sur', archivada: false }
+      propiedad(10, 1, 5, 'Casa Centro'),
+      propiedad(11, 1, 5, 'Casa Vieja', true),
+      propiedad(12, 1, 5, 'Casa Nueva'),
+      propiedad(20, 2, 6, 'Apartamento Sur'),
+      propiedad(30, 3, 6, 'Casa Doble')
     ],
+    contratos: [contrato(1, 200, 'activo'), contrato(2, 201, 'activo'), contrato(3, 202, 'cancelado'), contrato(4, 203, 'activo')],
     reservas: [
       reserva(101, 10, '2099-03-01', '2099-03-05', 'pendiente'),
       reserva(102, 10, '2099-01-01', '2099-01-10', 'aprobada'),
@@ -64,19 +106,36 @@ function reiniciar() {
       reserva(106, 10, '2099-02-10', '2099-02-12', 'cancelada'),
       reserva(107, 10, '2000-02-01', '2000-02-05', 'pendiente'),
       reserva(108, 20, '2099-01-01', '2099-01-05', 'aprobada'),
-      reserva(109, 11, '2099-01-01', '2099-01-05', 'aprobada')
+      reserva(109, 11, '2099-01-01', '2099-01-05', 'aprobada'),
+      reserva(200, 10, '2099-05-01', '2099-05-10', 'cancelada'),
+      { ...reserva(201, 20, '2099-05-01', '2099-05-10', 'cancelada'), id_inquilino: 2 },
+      reserva(202, 10, '2099-05-01', '2099-05-10', 'cancelada'),
+      { ...reserva(203, 30, '2099-05-01', '2099-05-10', 'cancelada'), id_inquilino: 3 }
     ]
   }
   accesos = []
   Object.assign(bd, { tablas, accesos, subidas: [] })
   tablaCaida = null
+  falloEnAccesoContratos = null
+  borrarEnAcceso = null
+  accesosContratos = 0
 }
 
-bd.fallo = ({ tabla }) => (tabla === tablaCaida ? { message: 'fallo de la base' } : null)
+bd.fallo = ({ tabla }) => {
+  if (tabla === 'contratos') {
+    accesosContratos++
+    if (accesosContratos === borrarEnAcceso) bd.tablas.contratos = bd.tablas.contratos.filter(c => c.id_contrato !== 1)
+    if (accesosContratos === falloEnAccesoContratos) return { message: 'fallo de la base' }
+  }
+  return tabla === tablaCaida ? { message: 'fallo de la base' } : null
+}
 
-simularBase({ usuarios: USUARIOS, from: consulta, storage })
+simularBase({ usuarios: USUARIOS, from: consultaConSingle, storage })
 
-const pedir = montarServidor({ '/propiedades': (await import('../src/routes/propiedades.js')).default })
+const pedir = montarServidor({
+  '/propiedades': (await import('../src/routes/propiedades.js')).default,
+  '/contratos': (await import('../src/routes/contratos.js')).default
+})
 
 beforeEach(reiniciar)
 
@@ -170,6 +229,158 @@ describe('GET /propiedades/:id/ocupacion', () => {
     const antes = structuredClone(tablas)
     await pedir('GET', '/propiedades/10/ocupacion')
     assert.deepEqual(tablas, antes)
+  })
+})
+
+const CONTRATO_NO_ENCONTRADO = { error: 'Contrato no encontrado' }
+const soloPerfiles = () => accesos.every(a => ['inquilinos', 'propietarios'].includes(a.tabla) && a.accion === 'select')
+const accesosA = (tabla) => accesos.filter(a => a.tabla === tabla).length
+
+const datosDe = (nombre, apellido, auth) =>
+  ({ nombre, apellido, dni: `0801-${auth}`, email: `${auth}@prueba.hn`, telefono: '9999-0000' })
+
+const documento = (rol, cambiosContrato = {}) => ({
+  rol,
+  contrato: {
+    id_contrato: 1, estado: 'activo', fecha_inicio: '2099-05-01', fecha_fin: '2099-05-10', monto_mensual: 12000,
+    monto_total: 4000, deposito: 1000, instrucciones_checkin: 'Llave con el vigilante', terminos_aceptados: false,
+    nombre_firma: null, fecha_aceptacion: null, created_at: '2026-12-01T10:00:00.000Z', ...cambiosContrato
+  },
+  propiedad: {
+    titulo: 'Casa Centro', descripcion: 'Descripción de Casa Centro', tipo: 'casa', habitaciones: 3, banos: 2,
+    metros_cuadrados: 120,
+    ubicacion: { direccion: 'Colonia Palmira', municipio: 'Distrito Central', departamento: 'Francisco Morazán' }
+  },
+  propietario: datosDe('Dora', 'Dueña', 'auth-dueno'),
+  inquilino: datosDe('Ana', 'Paz', 'auth-ana')
+})
+
+// Todas las claves de un objeto anidado
+const claves = (valor) => (valor && typeof valor === 'object')
+  ? Object.entries(valor).flatMap(([clave, hijo]) => [clave, ...claves(hijo)])
+  : []
+
+describe('GET /contratos/:id/documento: sesión y perfil', () => {
+  for (const [caso, token] of [['sin token', undefined], ['con token inválido', 'token-falso']]) {
+    test(`${caso} responde 401 y no consulta nada`, async () => {
+      const { estado } = await pedir('GET', '/contratos/1/documento', { token })
+      assert.equal(estado, 401)
+      assert.deepEqual(accesos, [])
+    })
+  }
+
+  test('una cuenta sin perfil responde 403 y solo consulta los perfiles', async () => {
+    const { estado } = await pedir('GET', '/contratos/1/documento', { token: 'token-admin' })
+    assert.equal(estado, 403)
+    assert.ok(soloPerfiles())
+  })
+})
+
+describe('GET /contratos/:id/documento', () => {
+  test('la inquilina recibe el documento completo con rol inquilino', async () => {
+    const { estado, datos } = await pedir('GET', '/contratos/1/documento', { token: 'token-ana' })
+    assert.equal(estado, 200)
+    assert.deepEqual(datos, documento('inquilino'))
+  })
+
+  test('la dueña recibe el mismo documento con rol propietario', async () => {
+    const { estado, datos } = await pedir('GET', '/contratos/1/documento', { token: 'token-dueno' })
+    assert.equal(estado, 200)
+    assert.deepEqual(datos, documento('propietario'))
+  })
+
+  test('un contrato cancelado también se abre', async () => {
+    const { estado, datos } = await pedir('GET', '/contratos/3/documento', { token: 'token-ana' })
+    assert.equal(estado, 200)
+    assert.deepEqual(datos, documento('inquilino', { id_contrato: 3, estado: 'cancelado' }))
+  })
+
+  test('una cuenta con los dos perfiles que es la inquilina recibe rol inquilino', async () => {
+    const { estado, datos } = await pedir('GET', '/contratos/4/documento', { token: 'token-doble' })
+    assert.equal(estado, 200)
+    assert.equal(datos.rol, 'inquilino')
+    assert.equal(datos.propiedad.titulo, 'Casa Doble')
+  })
+
+  test('no devuelve auth_user_id, fotos, ciudad, biografía, coordenadas ni ids internos', async () => {
+    const { datos } = await pedir('GET', '/contratos/1/documento', { token: 'token-ana' })
+    assert.deepEqual(Object.keys(datos.propietario).sort(), ['apellido', 'dni', 'email', 'nombre', 'telefono'])
+    assert.deepEqual(Object.keys(datos.inquilino).sort(), ['apellido', 'dni', 'email', 'nombre', 'telefono'])
+    assert.deepEqual(Object.keys(datos.propiedad.ubicacion).sort(), ['departamento', 'direccion', 'municipio'])
+    const todas = claves(datos)
+    for (const prohibida of ['auth_user_id', 'foto_url', 'ciudad', 'biografia', 'codigo_postal', 'latitud', 'longitud',
+      'precio_mensual', 'updated_at', 'RESERVAS', 'PROPIEDADES', 'UBICACIONES', 'PROPIETARIOS', 'INQUILINOS']) {
+      assert.ok(!todas.includes(prohibida), prohibida)
+    }
+    assert.deepEqual(todas.filter(clave => clave.startsWith('id_')), ['id_contrato'])
+  })
+
+  for (const [caso, token, id] of [
+    ['la inquilina con un contrato ajeno', 'token-ana', '2'],
+    ['la dueña con un contrato ajeno', 'token-dueno', '2'],
+    ['otro inquilino con el contrato de Ana', 'token-beto', '1'],
+    ['un contrato inexistente', 'token-ana', '999']
+  ]) {
+    test(`${caso} responde 404 sin llegar a la segunda consulta`, async () => {
+      const { estado, datos } = await pedir('GET', `/contratos/${id}/documento`, { token })
+      assert.equal(estado, 404)
+      assert.deepEqual(datos, CONTRATO_NO_ENCONTRADO)
+      assert.equal(accesosA('contratos'), 1)
+    })
+  }
+
+  for (const id of ['abc', '0', '-1']) {
+    test(`el id «${id}» responde el mismo 404 sin consultar contratos`, async () => {
+      const { estado, datos } = await pedir('GET', `/contratos/${id}/documento`, { token: 'token-ana' })
+      assert.equal(estado, 404)
+      assert.deepEqual(datos, CONTRATO_NO_ENCONTRADO)
+      assert.equal(accesosA('contratos'), 0)
+    })
+  }
+
+  test('si el contrato se borra entre las dos consultas responde el mismo 404', async () => {
+    borrarEnAcceso = 2
+    const { estado, datos } = await pedir('GET', '/contratos/1/documento', { token: 'token-ana' })
+    assert.equal(estado, 404)
+    assert.deepEqual(datos, CONTRATO_NO_ENCONTRADO)
+    assert.equal(accesosA('contratos'), 2)
+  })
+
+  for (const acceso of [1, 2]) {
+    test(`si falla la consulta ${acceso} a contratos responde 500`, async () => {
+      falloEnAccesoContratos = acceso
+      const { estado, datos } = await pedir('GET', '/contratos/1/documento', { token: 'token-ana' })
+      assert.equal(estado, 500)
+      assert.equal(datos.error, 'fallo de la base')
+      assert.equal(accesosA('contratos'), acceso)
+    })
+  }
+
+  test('no cambia ninguna tabla', async () => {
+    const antes = structuredClone(tablas)
+    await pedir('GET', '/contratos/1/documento', { token: 'token-ana' })
+    assert.deepEqual(tablas, antes)
+  })
+})
+
+describe('enrutamiento de /contratos', () => {
+  test('GET /contratos/1 sin token sigue dando 200 con la ruta anterior', async () => {
+    const { estado, datos } = await pedir('GET', '/contratos/1')
+    assert.equal(estado, 200)
+    assert.equal(datos.id_contrato, 1)
+  })
+
+  test('GET /contratos/1/documento no cae en GET /:id: sin token da 401', async () => {
+    assert.equal((await pedir('GET', '/contratos/1/documento')).estado, 401)
+  })
+
+  test('PUT /contratos/1/documento no existe y no consulta nada', async () => {
+    const respuesta = await fetch(pedir.url('/contratos/1/documento'), {
+      method: 'PUT', headers: { Authorization: 'Bearer token-ana' }
+    })
+    await respuesta.body?.cancel()
+    assert.equal(respuesta.status, 404)
+    assert.deepEqual(accesos, [])
   })
 })
 

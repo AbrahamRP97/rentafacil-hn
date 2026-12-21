@@ -176,7 +176,7 @@ export function montarServidor(rutas) {
     servidor.closeAllConnections()
   })
 
-  return async function pedir(metodo, ruta, { token, cuerpo } = {}) {
+  async function pedir(metodo, ruta, { token, cuerpo } = {}) {
     const multipart = cuerpo instanceof FormData
     const respuesta = await fetch(base + ruta, {
       method: metodo,
@@ -188,4 +188,8 @@ export function montarServidor(rutas) {
     })
     return { estado: respuesta.status, datos: await respuesta.json() }
   }
+
+  // Dirección completa de una ruta, para las pruebas que hacen fetch directo sin leer el cuerpo como JSON
+  pedir.url = (ruta) => base + ruta
+  return pedir
 }
