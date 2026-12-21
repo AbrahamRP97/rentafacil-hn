@@ -53,6 +53,7 @@ function ChatConversacion() {
         const nombre = await resolverNombre(perfil)
         if (!cancelado) setNombreOtro(nombre || 'Usuario')
       })
+      .catch(() => { if (!cancelado) setNombreOtro('Usuario') })
 
     return () => { cancelado = true }
   }, [usuario, id_otro, id_propiedad])

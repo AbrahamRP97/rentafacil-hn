@@ -90,6 +90,12 @@ describe('nombreOtraParte', () => {
     expect(nombreOtraParte([], '10', '5', 'inquilino')).toBeNull()
   })
 
+  it('una lista que no es un arreglo devuelve null sin lanzar', () => {
+    for (const lista of [undefined, null, {}, 'error', { data: [] }]) {
+      expect(nombreOtraParte(lista, '10', '5', 'anfitrion')).toBeNull()
+    }
+  })
+
   it('acepta los ids de la URL como texto o como número', () => {
     expect(nombreOtraParte(delAnfitrion, '10', '5', 'anfitrion')).toBe('Ana López')
     expect(nombreOtraParte(delAnfitrion, 10, 5, 'anfitrion')).toBe('Ana López')
