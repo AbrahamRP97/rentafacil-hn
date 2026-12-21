@@ -82,7 +82,7 @@ export const soloConPerfil = exigirPerfil('Inicia sesión para continuar', 'Nece
   return inquilino || propietario
 })
 
-const idValido = (valor) => {
+export const idValido = (valor) => {
   const id = Number(valor)
   return Number.isInteger(id) && id > 0 ? id : null
 }
