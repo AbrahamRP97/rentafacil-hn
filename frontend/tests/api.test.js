@@ -4,7 +4,8 @@ import axios, { AxiosError } from 'axios'
 const { auth } = vi.hoisted(() => ({ auth: { getSession: vi.fn() } }))
 vi.mock('../src/services/supabaseClient', () => ({ supabase: { auth } }))
 
-const { default: api, getPropiedades, getMiPerfilComo, getOcupacion } = await import('../src/services/api.js')
+const { default: api, getPropiedades, getMiPerfilComo, getOcupacion, getDocumentoContrato } =
+  await import('../src/services/api.js')
 
 // Adaptador falso: guarda cada petición y responde sin salir a la red. Con estado 400 o más
 // rechaza como lo hace axios con una respuesta de error
@@ -115,5 +116,27 @@ describe('getOcupacion', () => {
   it('un id que no es entero sale como NaN, igual que getPropiedad', async () => {
     await getOcupacion('abc')
     expect(peticiones[0].url).toBe('/propiedades/NaN/ocupacion')
+  })
+})
+
+describe('getDocumentoContrato', () => {
+  it('pide el documento del contrato con el token de la sesión', async () => {
+    respuesta = { rol: 'inquilino', contrato: { id_contrato: 5 } }
+    const res = await getDocumentoContrato('5')
+    expect(peticiones[0].url).toBe('/contratos/5/documento')
+    expect(peticiones[0].method).toBe('get')
+    expect(autorizacion(peticiones[0])).toBe('Bearer token-1')
+    expect(res.data).toEqual(respuesta)
+  })
+
+  it('un 404 (contrato ajeno o inexistente) es un error, sin respaldo', async () => {
+    estado = 404
+    respuesta = { error: 'Contrato no encontrado' }
+    await expect(getDocumentoContrato(5)).rejects.toMatchObject({ response: { status: 404 } })
+  })
+
+  it('un id que no es entero sale como NaN', async () => {
+    await getDocumentoContrato('5/../../pagos')
+    expect(peticiones[0].url).toBe('/contratos/NaN/documento')
   })
 })

@@ -53,6 +53,8 @@ export const updateReserva = (id, data) => api.put(`/reservas/${encodeURICompone
 
 export const getContratos = () => api.get('/contratos')
 export const getContrato = (id) => api.get(`/contratos/${idEntero(id)}`)
+// Contrato con la propiedad y las dos partes, solo para ellas. rol dice cuál de las dos eres
+export const getDocumentoContrato = (id) => api.get(`/contratos/${idEntero(id)}/documento`)
 export const updateContrato = (id, data) => api.put(`/contratos/${idEntero(id)}`, data)
 
 export const getPagos = async () => api.get('/pagos', { headers: await authHeaders() })

@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import { getContrato, updateContrato, getPropiedad, getInquilino } from '../services/api'
+import { getDocumentoContrato, updateContrato } from '../services/api'
+import { puedeFirmar, textoSinFirma } from '../utils/contrato'
 
 function ContratoDigital() {
   const { id_contrato } = useParams()
-  const { usuario } = useAuth()
 
-  const [contrato, setContrato] = useState(null)
-  const [propiedad, setPropiedad] = useState(null)
-  const [inquilino, setInquilino] = useState(null)
+  const [doc, setDoc] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -19,22 +16,11 @@ function ContratoDigital() {
 
   const cargarTodo = async () => {
     try {
-      const resContrato = await getContrato(id_contrato)
-      setContrato(resContrato.data)
-
-      const idPropiedad = resContrato.data.RESERVAS?.id_propiedad
-      const idInquilino = resContrato.data.RESERVAS?.id_inquilino
-
-      const [resPropiedad, resInquilino] = await Promise.all([
-        getPropiedad(idPropiedad),
-        getInquilino(idInquilino)
-      ])
-      setPropiedad(resPropiedad.data)
-      setInquilino(resInquilino.data)
-
-      setLoading(false)
-    } catch (err) {
+      const res = await getDocumentoContrato(id_contrato)
+      setDoc(res.data)
+    } catch {
       setError('No se pudo cargar el contrato')
+    } finally {
       setLoading(false)
     }
   }
@@ -70,11 +56,10 @@ function ContratoDigital() {
   }
 
   if (loading) return <p style={styles.mensaje}>Cargando contrato...</p>
-  if (error && !contrato) return <p style={styles.mensaje}>{error}</p>
+  if (error && !doc) return <p style={styles.mensaje}>{error}</p>
 
-  const puedeFirmar = usuario?.rol === 'inquilino' && !contrato.terminos_aceptados
-  const propietarioInfo = propiedad?.PROPIETARIOS
-  const ubicacion = propiedad?.UBICACIONES
+  const { contrato, propiedad, propietario: propietarioInfo, inquilino } = doc
+  const ubicacion = propiedad?.ubicacion
   const numeroContrato = `RF-${String(contrato.id_contrato).padStart(6, '0')}`
   const nochesEstadia = Math.round((new Date(contrato.fecha_fin) - new Date(contrato.fecha_inicio)) / 86400000)
   const esEstadiaCorta = contrato.monto_total != null && nochesEstadia < 28
@@ -97,7 +82,7 @@ function ContratoDigital() {
       `}</style>
 
       <div className="no-imprimir" style={styles.accionesNoImprimir}>
-        <Link to={usuario?.rol === 'anfitrion' ? '/admin' : '/mis-reservas'} style={styles.volver}>
+        <Link to={doc.rol === 'propietario' ? '/admin' : '/mis-reservas'} style={styles.volver}>
           ← Volver
         </Link>
         <button onClick={() => window.print()} className="btn btn-secundario">
@@ -245,12 +230,12 @@ function ContratoDigital() {
                   </p>
                 </>
               ) : (
-                <p style={styles.pendienteFirma}>⏳ Pendiente de firma</p>
+                <p style={styles.pendienteFirma}>{textoSinFirma(contrato.estado)}</p>
               )}
             </div>
           </div>
 
-          {!contrato.terminos_aceptados && puedeFirmar && (
+          {puedeFirmar(doc) && (
             <div className="no-imprimir" style={styles.formFirma}>
               {error && <p style={styles.error}>{error}</p>}
               <p style={styles.avisoFirma}>
