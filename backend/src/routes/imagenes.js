@@ -4,6 +4,7 @@ import multer from 'multer'
 import supabase from '../db.js'
 import { soloAdmin, soloPropietario, buscarPropiedadDelPropietario } from '../utils/auth.js'
 import { tipoDeImagen } from '../utils/tipoImagen.js'
+import { leerArchivo } from '../utils/subidas.js'
 
 const router = Router()
 
@@ -30,18 +31,7 @@ async function buscarImagenDelPropietario(idPropietario, idImagen) {
   return (await buscarPropiedadDelPropietario(idPropietario, imagen.id_propiedad)) ? imagen : null
 }
 
-// Multer con errores en JSON: sin esto, un archivo demasiado grande da un 500 en HTML
-function leerFormulario(req, res, next) {
-  upload.single('imagen')(req, res, (err) => {
-    if (err) {
-      const grande = err.code === 'LIMIT_FILE_SIZE'
-      return res.status(grande ? 413 : 400).json({
-        error: grande ? 'La imagen no puede pesar más de 5 MB' : 'No se pudo leer el formulario'
-      })
-    }
-    next()
-  })
-}
+const leerFormulario = leerArchivo(upload, 'imagen', 'La imagen no puede pesar más de 5 MB')
 
 // GET — obtener imágenes de una propiedad
 router.get('/:id_propiedad', async (req, res) => {

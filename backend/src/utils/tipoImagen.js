@@ -11,3 +11,9 @@ export function tipoDeImagen(buffer) {
   }
   return null
 }
+
+// Comprobante de transferencia: un PDF o una imagen JPG, PNG o WEBP. Devuelve null si no es ninguno
+export function tipoDeComprobante(buffer) {
+  if (buffer?.toString('latin1', 0, 5) === '%PDF-') return { extension: 'pdf', contentType: 'application/pdf' }
+  return tipoDeImagen(buffer)
+}
