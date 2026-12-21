@@ -6,7 +6,7 @@ import { getPropiedades, getReservas, getContratos, getPagos, createPropiedad,
   aprobarReserva, updateReserva, enviarMensaje, cancelarContrato, createUbicacion,
   createCalificacion, updatePropiedad, updateUbicacion, deletePropiedad, resolverPagoEfectivo } from '../services/api'
 import { formatoL } from '../utils/comisiones'
-import { validarImagenes } from '../utils/archivos'
+import { validarImagenes, fallosDeSubida, avisoImagenesFallidas } from '../utils/archivos'
 import SimuladorPrecios from '../components/SimuladorPrecios'
 import SelectorUbicacion from '../components/SelectorUbicacion'
 
@@ -48,6 +48,8 @@ function PanelAdmin() {
   const [errorAgregarImagenes, setErrorAgregarImagenes] = useState(null)
   const [errorFotosNuevas, setErrorFotosNuevas] = useState(null)
   const [propiedadCreada, setPropiedadCreada] = useState(false)
+  const [creandoPropiedad, setCreandoPropiedad] = useState(false)
+  const [avisoImagenes, setAvisoImagenes] = useState(null)
   const [propiedadAEliminar, setPropiedadAEliminar] = useState(null)
   const [procesandoPago, setProcesandoPago] = useState(null)
   const [pagoARechazar, setPagoARechazar] = useState(null)
@@ -545,6 +547,32 @@ function PanelAdmin() {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
+  // Crea la ubicación y luego la propiedad, y devuelve el id de la propiedad
+  const crearPropiedadConUbicacion = async (estanciaMinima) => {
+    const resUbicacion = await createUbicacion({
+      departamento: form.departamento,
+      municipio: form.municipio,
+      direccion: form.direccion,
+      latitud: coordenadas.latitud,
+      longitud: coordenadas.longitud
+    })
+
+    const { departamento, municipio, direccion, ...datosPropiedad } = form
+
+    const res = await createPropiedad({
+      ...datosPropiedad,
+      precio_mensual:   Number.parseFloat(form.precio_mensual),
+      habitaciones:     Number.parseInt(form.habitaciones),
+      banos:            Number.parseInt(form.banos),
+      metros_cuadrados: Number.parseFloat(form.metros_cuadrados),
+      acepta_estadias_cortas: form.acepta_estadias_cortas,
+      estancia_minima_noches: estanciaMinima,
+      id_propietario:   propietarioActual.id_propietario,
+      id_ubicacion:     resUbicacion.data.id_ubicacion
+    })
+    return res.data.id_propiedad
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError(null)
@@ -571,63 +599,45 @@ function PanelAdmin() {
       return
     }
 
-    try {
-      // Primero se crea la ubicación real que escribió el propietario
-      const resUbicacion = await createUbicacion({
-        departamento: form.departamento,
-        municipio: form.municipio,
-        direccion: form.direccion,
-        latitud: coordenadas.latitud,
-        longitud: coordenadas.longitud
-      })
-      const idNuevaUbicacion = resUbicacion.data.id_ubicacion
+    setCreandoPropiedad(true)
+    setAvisoImagenes(null)
 
-      const { departamento, municipio, direccion, ...datosPropiedad } = form
-
-      const res = await createPropiedad({
-        ...datosPropiedad,
-        precio_mensual:   Number.parseFloat(form.precio_mensual),
-        habitaciones:     Number.parseInt(form.habitaciones),
-        banos:            Number.parseInt(form.banos),
-        metros_cuadrados: Number.parseFloat(form.metros_cuadrados),
-        acepta_estadias_cortas: form.acepta_estadias_cortas,
-        estancia_minima_noches: estanciaMinima,
-        id_propietario:   propietarioActual.id_propietario,
-        id_ubicacion:     idNuevaUbicacion
-      })
-
-      const idNuevaPropiedad = res.data.id_propiedad
-
-      if (imagenesNuevas.length > 0) {
-        await Promise.all(
-          imagenesNuevas.map(img => {
-            const formData = new FormData()
-            formData.append('imagen', img.file)
-            formData.append('id_propiedad', idNuevaPropiedad)
-            formData.append('es_portada', img.es_portada)
-            return uploadImagen(formData)
-          })
-        )
-      }
-
-      setPropiedadCreada(true)
-      setMostrarFormulario(false)
-      setForm({
-        titulo: '', descripcion: '', precio_mensual: '',
-        habitaciones: '', banos: '', metros_cuadrados: '',
-        tipo: 'apartamento', estado: 'disponible',
-        acepta_estadias_cortas: true, estancia_minima_noches: '1',
-        departamento: '', municipio: '', direccion: ''
-      })
-      setCoordenadas({ latitud: null, longitud: null })
-      setFaltaPin(false)
-      imagenesNuevas.forEach(img => URL.revokeObjectURL(img.previewUrl))
-      setImagenesNuevas([])
-      cargarDatos()
-      setTimeout(() => setPropiedadCreada(false), 3000)
-    } catch (err) {
+    const idNuevaPropiedad = await crearPropiedadConUbicacion(estanciaMinima).catch(() => null)
+    if (!idNuevaPropiedad) {
       setError('Error al crear la propiedad. Verifica los datos e intenta de nuevo.')
+      setCreandoPropiedad(false)
+      return
     }
+
+    // La propiedad ya existe: si falla una imagen se avisa, pero el formulario se vacía igual para no
+    // crearla otra vez. allSettled espera a todas, así una que falle no oculta las demás
+    const resultados = await Promise.allSettled(
+      imagenesNuevas.map(img => {
+        const formData = new FormData()
+        formData.append('imagen', img.file)
+        formData.append('id_propiedad', idNuevaPropiedad)
+        formData.append('es_portada', img.es_portada)
+        return uploadImagen(formData)
+      })
+    )
+    setAvisoImagenes(avisoImagenesFallidas(fallosDeSubida(imagenesNuevas.map(img => img.file), resultados)))
+
+    setPropiedadCreada(true)
+    setMostrarFormulario(false)
+    setForm({
+      titulo: '', descripcion: '', precio_mensual: '',
+      habitaciones: '', banos: '', metros_cuadrados: '',
+      tipo: 'apartamento', estado: 'disponible',
+      acepta_estadias_cortas: true, estancia_minima_noches: '1',
+      departamento: '', municipio: '', direccion: ''
+    })
+    setCoordenadas({ latitud: null, longitud: null })
+    setFaltaPin(false)
+    imagenesNuevas.forEach(img => URL.revokeObjectURL(img.previewUrl))
+    setImagenesNuevas([])
+    setCreandoPropiedad(false)
+    cargarDatos()
+    setTimeout(() => setPropiedadCreada(false), 3000)
   }
 
   if (loading || cargandoPropietario) return <p style={styles.mensaje}>Cargando panel...</p>
@@ -666,6 +676,7 @@ function PanelAdmin() {
       </div>
 
       {propiedadCreada && <p style={styles.exito}>✅ Propiedad creada exitosamente</p>}
+      {avisoImagenes && <p style={styles.avisoEdicion}>{avisoImagenes}</p>}
       {mensajeExito && <p style={styles.exito}>✅ {mensajeExito}</p>}
       {error && <p style={styles.error}>{error}</p>}
 
@@ -977,7 +988,7 @@ function PanelAdmin() {
         <div style={styles.seccionHeader}>
           <h3 style={styles.seccionTitulo}>Mis propiedades</h3>
           <button
-            onClick={() => { setMostrarFormulario(!mostrarFormulario); setError(null); setErrorFotosNuevas(null); setFaltaPin(false) }}
+            onClick={() => { setMostrarFormulario(!mostrarFormulario); setError(null); setErrorFotosNuevas(null); setAvisoImagenes(null); setFaltaPin(false) }}
             className="btn btn-primario"
             disabled={!propietarioActual}
           >
@@ -1140,8 +1151,8 @@ function PanelAdmin() {
               )}
             </div>
 
-            <button onClick={handleSubmit} className="btn btn-primario">
-              Guardar propiedad
+            <button onClick={handleSubmit} className="btn btn-primario" disabled={creandoPropiedad}>
+              {creandoPropiedad ? 'Guardando...' : 'Guardar propiedad'}
             </button>
           </div>
         )}
