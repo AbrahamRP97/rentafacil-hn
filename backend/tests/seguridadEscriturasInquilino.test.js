@@ -26,6 +26,8 @@ let tablaCaida
 // Error que devuelve la función simulada; null si responde bien
 let errorRpc
 let errorInsert
+// Hace fallar solo la consulta de cruces de POST /reservas, la única de reservas que usa lte
+let falloEnCruces
 
 // Ana (inquilina 1) alquila la propiedad 10 del dueño (propietario 1); Beto (inquilino 2), la 20 del otro.
 // Contratos: 1 activo sin firmar, 2 activo ajeno, 3 cancelado, 4 cancelado ajeno, 5 finalizado
@@ -66,10 +68,12 @@ function reiniciar() {
   tablaCaida = null
   errorRpc = null
   errorInsert = null
+  falloEnCruces = false
 }
 
-bd.fallo = ({ tabla, accion }) => {
+bd.fallo = ({ tabla, accion, operadores }) => {
   if (tabla === tablaCaida) return { message: 'fallo de la base' }
+  if (falloEnCruces && tabla === 'reservas' && operadores.includes('lte')) return { message: 'fallo de la base' }
   return accion === 'insert' ? errorInsert : null
 }
 
@@ -211,6 +215,58 @@ describe('POST /reservas', () => {
     tablaCaida = 'propiedades'
     assert.equal((await reservar(RESERVA)).estado, 500)
     assert.deepEqual(efectos(), [])
+  })
+})
+
+describe('POST /reservas: cruce con reservas aprobadas', () => {
+  // RESERVA pide la propiedad 10 del 2027-03-01 al 2027-03-05
+  const otraReserva = (cambios) => tablas.reservas.push({
+    id_reserva: 300, id_propiedad: 10, id_inquilino: 2, fecha_inicio: '2027-03-03', fecha_fin: '2027-03-08', estado: 'aprobada', ...cambios
+  })
+  const reservar = () => pedir('POST', '/reservas', { token: 'token-ana', cuerpo: RESERVA })
+  const insertos = () => accesos.filter(a => a.accion === 'insert')
+
+  for (const [caso, fechas] of [
+    ['se cruza con una aprobada', {}],
+    ['la aprobada termina el día que empieza esta', { fecha_inicio: '2027-02-25', fecha_fin: '2027-03-01' }],
+    ['la aprobada empieza el día que termina esta', { fecha_inicio: '2027-03-05', fecha_fin: '2027-03-12' }]
+  ]) {
+    test(`${caso}: 409 sin guardar, después de validar con fn_calcular_precio`, async () => {
+      otraReserva(fechas)
+      const antes = structuredClone(tablas)
+      const { estado, datos } = await reservar()
+      assert.equal(estado, 409)
+      assert.equal(datos.error, 'Estas fechas se cruzan con una reserva ya aprobada de esta propiedad')
+      assert.deepEqual(rpcs.map(r => r.nombre), ['fn_calcular_precio'])
+      assert.deepEqual(insertos(), [])
+      assert.deepEqual(tablas, antes)
+    })
+  }
+
+  for (const estado of ['pendiente', 'rechazada', 'cancelada']) {
+    test(`un cruce solo con una reserva ${estado} no bloquea`, async () => {
+      otraReserva({ estado })
+      assert.equal((await reservar()).estado, 201)
+    })
+  }
+
+  test('una aprobada de otra propiedad con las mismas fechas no bloquea', async () => {
+    otraReserva({ id_propiedad: 20, fecha_inicio: '2027-03-01', fecha_fin: '2027-03-05' })
+    assert.equal((await reservar()).estado, 201)
+  })
+
+  test('sin cruce con la aprobada (días distintos) no bloquea', async () => {
+    otraReserva({ fecha_inicio: '2027-03-06', fecha_fin: '2027-03-10' })
+    assert.equal((await reservar()).estado, 201)
+  })
+
+  test('si falla la consulta de cruces: 500 sin guardar', async () => {
+    falloEnCruces = true
+    const { estado, datos } = await reservar()
+    assert.equal(estado, 500)
+    assert.equal(datos.error, 'fallo de la base')
+    assert.deepEqual(rpcs.map(r => r.nombre), ['fn_calcular_precio'])
+    assert.deepEqual(insertos(), [])
   })
 })
 
