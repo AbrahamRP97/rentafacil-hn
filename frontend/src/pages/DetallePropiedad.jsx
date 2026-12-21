@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getPropiedad, getReservas, createReserva, getMiPerfilComo, cotizarEstadia, getFavoritos } from '../services/api'
+import { getPropiedad, getOcupacion, createReserva, getMiPerfilComo, cotizarEstadia, getFavoritos } from '../services/api'
 import BotonFavorito from '../components/BotonFavorito'
 import CalendarioDisponibilidad from '../components/CalendarioDisponibilidad'
 import MapaPropiedades from '../components/MapaPropiedades'
@@ -15,6 +15,12 @@ function fechasSeSolapan(inicioA, finA, inicioB, finB) {
   const b2 = new Date(finB).setHours(0, 0, 0, 0)
   return a1 <= b2 && a2 >= b1
 }
+
+// Si falla, se avisa en lugar de mostrar todas las fechas como libres
+const leerOcupacion = (id) =>
+  getOcupacion(id)
+    .then(res => ({ reservas: res.data, error: false }))
+    .catch(() => ({ reservas: [], error: true }))
 
 const formatearMonto = (n) =>
   Number(n).toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -34,7 +40,7 @@ function DetallePropiedad() {
   const [error, setError] = useState(null)
   const [imagenActiva, setImagenActiva] = useState(null)
 
-  const [reservasPropiedad, setReservasPropiedad] = useState([])
+  const [ocupacion, setOcupacion] = useState({ reservas: [], error: false })
   const [inquilinoActual, setInquilinoActual] = useState(null)
   const [idsFavoritos, setIdsFavoritos] = useState(new Set())
 
@@ -61,11 +67,7 @@ function DetallePropiedad() {
         setLoading(false)
       })
 
-    getReservas()
-      .then(res => {
-        setReservasPropiedad(res.data.filter(r => r.id_propiedad === Number.parseInt(id)))
-      })
-      .catch(() => setReservasPropiedad([]))
+    leerOcupacion(id).then(setOcupacion)
   }, [id])
 
   useEffect(() => {
@@ -139,7 +141,7 @@ function DetallePropiedad() {
       return
     }
 
-    const haySolape = reservasPropiedad
+    const haySolape = ocupacion.reservas
       .filter(r => ESTADOS_OCUPADOS.includes(r.estado))
       .some(r => fechasSeSolapan(formReserva.fecha_inicio, formReserva.fecha_fin, r.fecha_inicio, r.fecha_fin))
 
@@ -174,8 +176,7 @@ function DetallePropiedad() {
       })
       setExitoReserva(true)
       setFormReserva({ fecha_inicio: '', fecha_fin: '' })
-      const res = await getReservas()
-      setReservasPropiedad(res.data.filter(r => r.id_propiedad === Number.parseInt(id)))
+      setOcupacion(await leerOcupacion(id))
       setTimeout(() => setExitoReserva(false), 4000)
     } catch (err) {
       setErrorReserva('Error al enviar la solicitud de reserva. Intenta de nuevo.')
@@ -307,7 +308,12 @@ function DetallePropiedad() {
         {/* Calendario de disponibilidad */}
         <div style={styles.seccionReserva}>
           <h3>Disponibilidad</h3>
-          <CalendarioDisponibilidad reservas={reservasPropiedad} />
+          {ocupacion.error && (
+            <p style={styles.avisoCotizacion}>
+              No se pudo cargar la disponibilidad. Algunas fechas ocupadas podrían aparecer libres.
+            </p>
+          )}
+          <CalendarioDisponibilidad reservas={ocupacion.reservas} />
         </div>
 
         {/* Formulario de reserva — solo para inquilinos logueados */}

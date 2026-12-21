@@ -24,6 +24,12 @@ const idEntero = (valor) => (/^\d+$/.test(String(valor)) ? Number(valor) : Numbe
 
 export const getPropiedades = () => api.get('/propiedades')
 export const getPropiedad = (id) => api.get(`/propiedades/${idEntero(id)}`)
+// Fechas ocupadas de una propiedad. Si no existe o está archivada (404), el calendario queda vacío
+export const getOcupacion = (id) =>
+  api.get(`/propiedades/${idEntero(id)}/ocupacion`).catch((err) => {
+    if (err.response?.status === 404) return { data: [] }
+    throw err
+  })
 export const createPropiedad = (data) => api.post('/propiedades', data)
 export const updatePropiedad = (id, data) => api.put(`/propiedades/${encodeURIComponent(id)}`, data)
 export const deletePropiedad = async (id) => {
