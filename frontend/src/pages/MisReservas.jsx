@@ -359,12 +359,15 @@ function MisReservas() {
                       </select>
 
                       {metodoSeleccionado === 'transferencia' && (
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={(e) => handleSeleccionarComprobante(reserva.contrato.id_contrato, e.target.files[0])}
-                          style={styles.inputPago}
-                        />
+                        <>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            onChange={(e) => handleSeleccionarComprobante(reserva.contrato.id_contrato, e.target.files[0])}
+                            style={styles.inputPago}
+                          />
+                          <p style={styles.ayudaComprobante}>JPG, PNG, WEBP o PDF. Máximo 5 MB</p>
+                        </>
                       )}
 
                       {metodoSeleccionado && Number.parseFloat(formPago[reserva.contrato.id_contrato]?.monto) > 0 && (
@@ -495,6 +498,7 @@ const styles = {
     lineHeight: 1.4
   },
   cargoServicio: { color: '#777', fontSize: '0.85em' },
+  ayudaComprobante: { flexBasis: '100%', margin: 0, fontSize: '0.8rem', color: '#888' },
   avisoEfectivo: {
     flexBasis: '100%',
     margin: 0,
