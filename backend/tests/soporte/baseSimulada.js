@@ -21,47 +21,70 @@ export function simularBase({ usuarios, from, storage, rpc }) {
   })
 }
 
-// Las relaciones de un select de supabase-js: 'a, B:tabla(c, D:otra(e))' da
-// [{ alias: 'B', tabla: 'tabla', hijas: [{ alias: 'D', tabla: 'otra', hijas: [] }] }]
-function relaciones(columnas = '') {
-  const partes = []
+// Las partes de primer nivel de un select: 'a, B:t(c, d)' da ['a', ' B:t(c, d)']
+function partes(columnas) {
+  const lista = []
   let nivel = 0
   let inicio = 0
   for (let i = 0; i < columnas.length; i++) {
     if (columnas[i] === '(') nivel++
     else if (columnas[i] === ')') nivel--
     else if (columnas[i] === ',' && nivel === 0) {
-      partes.push(columnas.slice(inicio, i))
+      lista.push(columnas.slice(inicio, i))
       inicio = i + 1
     }
   }
-  partes.push(columnas.slice(inicio))
-  return partes.flatMap(parte => {
+  lista.push(columnas.slice(inicio))
+  return lista
+}
+
+// Las relaciones de un select de supabase-js: 'a, B:tabla(c, D:otra(e))' da
+// [{ alias: 'B', tabla: 'tabla', columnas: 'c, D:otra(e)', hijas: [{ alias: 'D', tabla: 'otra', columnas: 'e', hijas: [] }] }]
+function relaciones(columnas = '') {
+  return partes(columnas).flatMap(parte => {
     const relacion = /^\s*(\w+):(\w+)\((.*)\)\s*$/s.exec(parte)
-    return relacion ? [{ alias: relacion[1], tabla: relacion[2], hijas: relaciones(relacion[3]) }] : []
+    return relacion ? [{ alias: relacion[1], tabla: relacion[2], columnas: relacion[3], hijas: relaciones(relacion[3]) }] : []
   })
+}
+
+// Las columnas sueltas pedidas, o null si se piden todas ('*' o un select sin columnas)
+function camposPedidos(columnas) {
+  if (columnas === undefined) return null
+  const campos = partes(columnas).map(parte => parte.trim()).filter(parte => !parte.includes('('))
+  return campos.includes('*') ? null : campos
 }
 
 // Tablas en memoria con lo que usan las rutas de supabase-js. bd.tablas, bd.accesos y bd.subidas se
 // reinician desde cada prueba. llaves da la llave primaria de cada tabla: la que se asigna al insertar
 // (900, 901...) y la que une las relaciones, solo de muchos a uno (contratos.id_reserva → reservas).
-// Las columnas pedidas se ignoran: cada fila sale completa. bd.fallo(consulta) devuelve el error que
+// Por defecto las columnas pedidas se ignoran y cada fila sale completa; con proyectarColumnas solo
+// salen las pedidas, también dentro de las relaciones. bd.fallo(consulta) devuelve el error que
 // debe dar esa consulta ({ tabla, accion, operadores }) o null
-export function simularTablas({ llaves }) {
+export function simularTablas({ llaves, proyectarColumnas = false }) {
   const bd = { tablas: {}, accesos: [], subidas: [], fallo: () => null }
 
-  const anidar = (fila, lista) => lista.length === 0 ? fila : {
-    ...fila,
-    ...Object.fromEntries(lista.map(({ alias, tabla, hijas }) => {
+  const recortar = (fila, columnas) => {
+    const campos = proyectarColumnas && camposPedidos(columnas)
+    return campos ? Object.fromEntries(campos.filter(campo => campo in fila).map(campo => [campo, fila[campo]])) : fila
+  }
+
+  // Las relaciones se unen con la fila completa: la llave puede no estar entre las columnas pedidas
+  const anidar = (fila, columnas, lista) => lista.length === 0 ? recortar(fila, columnas) : {
+    ...recortar(fila, columnas),
+    ...Object.fromEntries(lista.map(({ alias, tabla, columnas: columnasHija, hijas }) => {
       const llave = llaves[tabla]
       const relacionada = bd.tablas[tabla]?.find(f => String(f[llave]) === String(fila[llave]))
-      return [alias, relacionada ? anidar(relacionada, hijas) : null]
+      return [alias, relacionada ? anidar(relacionada, columnasHija, hijas) : null]
     }))
   }
 
+  const comparar = (campo, ascendente) => (a, b) => ((a[campo] > b[campo]) - (a[campo] < b[campo])) * (ascendente ? 1 : -1)
+
   function consulta(tabla) {
     const condiciones = []
-    const estado = { accion: 'select', valores: null, unica: false, cuenta: false, relaciones: [], operadores: [] }
+    const estado = {
+      accion: 'select', valores: null, unica: false, cuenta: false, columnas: undefined, relaciones: [], operadores: [], orden: null
+    }
     const filtro = (operador, condicion) => {
       estado.operadores.push(operador)
       condiciones.push(condicion)
@@ -83,16 +106,19 @@ export function simularTablas({ llaves }) {
       if (estado.accion === 'update') elegidas.forEach(fila => Object.assign(fila, estado.valores))
       if (estado.accion === 'delete') bd.tablas[tabla] = bd.tablas[tabla].filter(fila => !elegidas.includes(fila))
       if (estado.cuenta) return { count: elegidas.length, error: null }
-      const filas = elegidas.map(fila => anidar(fila, estado.relaciones))
+      const ordenadas = estado.orden ? [...elegidas].sort(estado.orden) : elegidas
+      const filas = ordenadas.map(fila => anidar(fila, estado.columnas, estado.relaciones))
       return { data: estado.unica ? filas[0] ?? null : filas, error: null }
     }
 
     const q = {
       select(columnas, opciones) {
         estado.cuenta = Boolean(opciones?.head)
+        estado.columnas = columnas
         estado.relaciones = relaciones(columnas)
         return q
       },
+      order(campo, { ascending = true } = {}) { estado.orden = comparar(campo, ascending); return q },
       insert(valores) { estado.accion = 'insert'; estado.valores = valores; return q },
       update(valores) { estado.accion = 'update'; estado.valores = valores; return q },
       delete() { estado.accion = 'delete'; return q },
