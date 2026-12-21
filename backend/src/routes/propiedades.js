@@ -1,8 +1,9 @@
 import { Router } from 'express'
 import supabase from '../db.js'
 import {
-  usuarioDelToken, buscarPropietarioPorAuth, soloPropietario, buscarPropiedadDelPropietario, ubicacionUsablePor
+  usuarioDelToken, buscarPropietarioPorAuth, soloPropietario, buscarPropiedadDelPropietario, ubicacionUsablePor, idValido
 } from '../utils/auth.js'
+import { fechaHonduras } from '../utils/fechas.js'
 
 const router = Router()
 
@@ -39,6 +40,38 @@ const camposEnviados = (cuerpo) => Object.fromEntries(
 
 const UBICACION_NO_ENCONTRADA = { error: 'Ubicación no encontrada' }
 const PROPIEDAD_NO_ENCONTRADA = { error: 'Propiedad no encontrada' }
+
+// Mismos estados que bloquean en CalendarioDisponibilidad.jsx
+const ESTADOS_OCUPADOS = ['pendiente', 'aprobada']
+
+// GET /:id/ocupacion — pública: lo justo para pintar el calendario, sin datos de quién reservó
+router.get('/:id/ocupacion', async (req, res) => {
+  try {
+    const id = idValido(req.params.id)
+    if (!id) return res.status(404).json(PROPIEDAD_NO_ENCONTRADA)
+
+    const { data: prop, error } = await supabase
+      .from('propiedades')
+      .select('archivada')
+      .eq('id_propiedad', id)
+      .maybeSingle()
+    if (error) throw new Error(error.message)
+    if (!prop || prop.archivada) return res.status(404).json(PROPIEDAD_NO_ENCONTRADA)
+
+    // Las ya terminadas no salen: el calendario pinta los días pasados sin mirar reservas
+    const { data, error: errorReservas } = await supabase
+      .from('reservas')
+      .select('fecha_inicio, fecha_fin, estado')
+      .eq('id_propiedad', id)
+      .in('estado', ESTADOS_OCUPADOS)
+      .gte('fecha_fin', fechaHonduras())
+      .order('fecha_inicio', { ascending: true })
+    if (errorReservas) throw new Error(errorReservas.message)
+    res.json(data)
+  } catch (e) {
+    res.status(500).json({ error: e.message })
+  }
+})
 
 // POST — el dueño sale de la sesión; estado y archivada los fija el servidor
 router.post('/', soloPropietario, async (req, res) => {
