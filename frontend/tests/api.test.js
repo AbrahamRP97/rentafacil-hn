@@ -1,17 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 
 const { auth } = vi.hoisted(() => ({ auth: { getSession: vi.fn() } }))
 vi.mock('../src/services/supabaseClient', () => ({ supabase: { auth } }))
 
-const { default: api, getPropiedades, getMiPerfilComo } = await import('../src/services/api.js')
+const { default: api, getPropiedades, getMiPerfilComo, getOcupacion } = await import('../src/services/api.js')
 
-// Adaptador falso: guarda cada petición y responde sin salir a la red
+// Adaptador falso: guarda cada petición y responde sin salir a la red. Con estado 400 o más
+// rechaza como lo hace axios con una respuesta de error
 let peticiones
 let respuesta
+let estado
 const adaptador = async (config) => {
   peticiones.push(config)
-  return { data: respuesta, status: 200, statusText: 'OK', headers: {}, config }
+  const res = { data: respuesta, status: estado, statusText: '', headers: {}, config }
+  if (estado >= 400) throw new AxiosError(`Error ${estado}`, AxiosError.ERR_BAD_RESPONSE, config, null, res)
+  return res
 }
 api.defaults.adapter = adaptador
 
@@ -21,6 +25,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   peticiones = []
   respuesta = {}
+  estado = 200
   auth.getSession.mockResolvedValue({ data: { session: { access_token: 'token-1' } } })
 })
 
@@ -72,5 +77,43 @@ describe('getMiPerfilComo', () => {
     respuesta = { rol: 'inquilino', perfil: { id_inquilino: 7 } }
     expect(await getMiPerfilComo('inquilino')).toEqual({ id_inquilino: 7 })
     expect(await getMiPerfilComo('anfitrion')).toBeNull()
+  })
+})
+
+describe('getOcupacion', () => {
+  it('pide la ocupación de la propiedad y devuelve la lista', async () => {
+    respuesta = [{ fecha_inicio: '2027-01-01', fecha_fin: '2027-01-10', estado: 'aprobada' }]
+    const res = await getOcupacion('10')
+    expect(peticiones[0].url).toBe('/propiedades/10/ocupacion')
+    expect(peticiones[0].method).toBe('get')
+    expect(res.data).toEqual(respuesta)
+  })
+
+  it('un 404 (inexistente o archivada) devuelve el calendario vacío', async () => {
+    estado = 404
+    respuesta = { error: 'Propiedad no encontrada' }
+    expect(await getOcupacion(999)).toEqual({ data: [] })
+  })
+
+  it('un 500 sigue siendo un error', async () => {
+    estado = 500
+    respuesta = { error: 'fallo' }
+    await expect(getOcupacion(10)).rejects.toMatchObject({ response: { status: 500 } })
+  })
+
+  it('un error de red sigue siendo un error', async () => {
+    api.defaults.adapter = async (config) => {
+      throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
+    }
+    try {
+      await expect(getOcupacion(10)).rejects.toMatchObject({ code: AxiosError.ERR_NETWORK })
+    } finally {
+      api.defaults.adapter = adaptador
+    }
+  })
+
+  it('un id que no es entero sale como NaN, igual que getPropiedad', async () => {
+    await getOcupacion('abc')
+    expect(peticiones[0].url).toBe('/propiedades/NaN/ocupacion')
   })
 })
