@@ -1080,11 +1080,12 @@ function PanelAdmin() {
                 <input
                   id="fotosNueva"
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   multiple
                   onChange={handleSeleccionarImagenesNuevas}
                   style={styles.input}
                 />
+                <p style={styles.notaEdicion}>JPG, PNG o WEBP. Máximo 5 MB por imagen</p>
               </div>
 
               {imagenesNuevas.length > 0 && (
@@ -1274,11 +1275,12 @@ function PanelAdmin() {
                   <input
                     id="fotosAgregar"
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     multiple
                     onChange={(e) => setArchivosImagen(Array.from(e.target.files))}
                     style={styles.input}
                   />
+                  <p style={styles.notaEdicion}>JPG, PNG o WEBP. Máximo 5 MB por imagen</p>
                 </div>
                 {archivosImagen.length > 0 && (
                   <p style={{ fontSize: '0.85rem', color: '#555' }}>
