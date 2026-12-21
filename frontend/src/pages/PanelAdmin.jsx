@@ -6,6 +6,7 @@ import { getPropiedades, getReservas, getContratos, getPagos, createPropiedad,
   aprobarReserva, updateReserva, enviarMensaje, cancelarContrato, createUbicacion,
   createCalificacion, updatePropiedad, updateUbicacion, deletePropiedad, resolverPagoEfectivo } from '../services/api'
 import { formatoL } from '../utils/comisiones'
+import { validarImagenes } from '../utils/archivos'
 import SimuladorPrecios from '../components/SimuladorPrecios'
 import SelectorUbicacion from '../components/SelectorUbicacion'
 
@@ -43,6 +44,9 @@ function PanelAdmin() {
   const [esPortada, setEsPortada] = useState(false)
   const [mostrarImagenes, setMostrarImagenes] = useState(false)
   const [subiendoImagen, setSubiendoImagen] = useState(false)
+  // Se muestran junto a cada selector: el error general queda arriba de la página, tapado por el modal
+  const [errorAgregarImagenes, setErrorAgregarImagenes] = useState(null)
+  const [errorFotosNuevas, setErrorFotosNuevas] = useState(null)
   const [propiedadCreada, setPropiedadCreada] = useState(false)
   const [propiedadAEliminar, setPropiedadAEliminar] = useState(null)
   const [procesandoPago, setProcesandoPago] = useState(null)
@@ -172,17 +176,27 @@ function PanelAdmin() {
 
   const handleVerImagenes = (propiedad) => {
     setPropiedadSeleccionada(propiedad)
+    setErrorAgregarImagenes(null)
     setMostrarImagenes(true)
     void cargarImagenes(propiedad.id_propiedad)
   }
 
+  // Si alguna no sirve no se guarda ninguna del lote, así el botón nunca sube un archivo inválido
+  const handleSeleccionarImagenesAgregar = (e) => {
+    const files = Array.from(e.target.files)
+    const errorArchivos = validarImagenes(files)
+    setErrorAgregarImagenes(errorArchivos)
+    if (errorArchivos) e.target.value = ''
+    setArchivosImagen(errorArchivos ? [] : files)
+  }
+
   const handleAgregarImagenes = async () => {
     if (archivosImagen.length === 0) {
-      setError('Selecciona al menos un archivo de imagen')
+      setErrorAgregarImagenes('Selecciona al menos un archivo de imagen')
       return
     }
     setSubiendoImagen(true)
-    setError(null)
+    setErrorAgregarImagenes(null)
     try {
       await Promise.all(
         archivosImagen.map((file, index) => {
@@ -196,8 +210,8 @@ function PanelAdmin() {
       setArchivosImagen([])
       setEsPortada(false)
       void cargarImagenes(propiedadSeleccionada.id_propiedad)
-    } catch {
-      setError('Error al subir una o más imágenes')
+    } catch (err) {
+      setErrorAgregarImagenes(err.response?.data?.error || 'Error al subir una o más imágenes')
     } finally {
       setSubiendoImagen(false)
     }
@@ -275,6 +289,14 @@ function PanelAdmin() {
   const handleSeleccionarImagenesNuevas = (e) => {
     const files = Array.from(e.target.files)
     if (files.length === 0) return
+
+    // Se comprueban al elegirlas: se suben después de crear la propiedad, y ahí ya sería tarde
+    const errorArchivos = validarImagenes(files)
+    setErrorFotosNuevas(errorArchivos)
+    if (errorArchivos) {
+      e.target.value = ''
+      return
+    }
 
     const nuevas = files.map((file, index) => ({
       file,
@@ -955,7 +977,7 @@ function PanelAdmin() {
         <div style={styles.seccionHeader}>
           <h3 style={styles.seccionTitulo}>Mis propiedades</h3>
           <button
-            onClick={() => { setMostrarFormulario(!mostrarFormulario); setError(null); setFaltaPin(false) }}
+            onClick={() => { setMostrarFormulario(!mostrarFormulario); setError(null); setErrorFotosNuevas(null); setFaltaPin(false) }}
             className="btn btn-primario"
             disabled={!propietarioActual}
           >
@@ -1086,6 +1108,7 @@ function PanelAdmin() {
                   style={styles.input}
                 />
                 <p style={styles.notaEdicion}>JPG, PNG o WEBP. Máximo 5 MB por imagen</p>
+                {errorFotosNuevas && <p style={styles.error}>{errorFotosNuevas}</p>}
               </div>
 
               {imagenesNuevas.length > 0 && (
@@ -1261,7 +1284,7 @@ function PanelAdmin() {
                   🖼️ Imágenes — {propiedadSeleccionada.titulo}
                 </h3>
                 <button
-                  onClick={() => { setMostrarImagenes(false); setPropiedadSeleccionada(null); setImagenes([]); setArchivosImagen([]) }}
+                  onClick={() => { setMostrarImagenes(false); setPropiedadSeleccionada(null); setImagenes([]); setArchivosImagen([]); setErrorAgregarImagenes(null) }}
                   className="btn btn-suave btn-sm"
                 >
                   ✕
@@ -1277,10 +1300,11 @@ function PanelAdmin() {
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     multiple
-                    onChange={(e) => setArchivosImagen(Array.from(e.target.files))}
+                    onChange={handleSeleccionarImagenesAgregar}
                     style={styles.input}
                   />
                   <p style={styles.notaEdicion}>JPG, PNG o WEBP. Máximo 5 MB por imagen</p>
+                  {errorAgregarImagenes && <p style={styles.error}>{errorAgregarImagenes}</p>}
                 </div>
                 {archivosImagen.length > 0 && (
                   <p style={{ fontSize: '0.85rem', color: '#555' }}>
