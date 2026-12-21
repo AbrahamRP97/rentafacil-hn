@@ -1,12 +1,15 @@
 import { Router } from 'express'
 import supabase from '../db.js'
-import { usuarioDelToken, buscarContratoDelInquilino } from '../utils/auth.js'
+import { usuarioDelToken, buscarContratoDelInquilino, soloPropietario, buscarReservaDelPropietario } from '../utils/auth.js'
 import { fechaHonduras } from '../utils/fechas.js'
 
 const router = Router()
 
 // La tarjeta no entra aquí: ese pago lo registra pagosStripe.js cuando Stripe confirma el cobro
 const METODOS_MANUALES = ['efectivo', 'transferencia']
+// contratos.deposito es numeric(10,2)
+const DEPOSITO_MAXIMO = 99999999.99
+const MAX_INSTRUCCIONES = 2000
 
 router.get('/config-comisiones', async (req, res) => {
   const { data, error } = await supabase
@@ -18,21 +21,50 @@ router.get('/config-comisiones', async (req, res) => {
   res.json(data || { pct_propietario: 0, pct_inquilino: 0 })
 })
 
-router.post('/aprobar-reserva', async (req, res) => {
-  const { id_reserva, deposito = null, instrucciones_checkin = null } = req.body
+// Valida depósito e instrucciones de aprobar-reserva. Devuelve { error } o los valores normalizados
+function validarAprobacion({ deposito = null, instrucciones_checkin = null }) {
+  let montoDeposito = null
+  if (deposito !== null && deposito !== '') {
+    montoDeposito = typeof deposito === 'number' || typeof deposito === 'string' ? Number(deposito) : Number.NaN
+    if (!Number.isFinite(montoDeposito) || montoDeposito < 0 || montoDeposito > DEPOSITO_MAXIMO) {
+      return { error: 'El depósito debe ser un número entre 0 y 99,999,999.99' }
+    }
+  }
+
+  if (instrucciones_checkin !== null && typeof instrucciones_checkin !== 'string') {
+    return { error: 'Las instrucciones de check-in deben ser texto' }
+  }
+  const instrucciones = instrucciones_checkin?.trim() || null
+  if (instrucciones && instrucciones.length > MAX_INSTRUCCIONES) {
+    return { error: `Las instrucciones de check-in no pueden pasar de ${MAX_INSTRUCCIONES} caracteres` }
+  }
+  return { deposito: montoDeposito, instrucciones }
+}
+
+router.post('/aprobar-reserva', soloPropietario, async (req, res) => {
+  const { id_reserva } = req.body
 
   if (!id_reserva) {
     return res.status(400).json({ error: 'id_reserva es obligatorio' })
   }
+  const validado = validarAprobacion(req.body)
+  if (validado.error) return res.status(400).json({ error: validado.error })
 
-  const { data, error } = await supabase.rpc('fn_aprobar_reserva', {
-    p_id_reserva: Number(id_reserva),
-    p_deposito: deposito === null ? null : Number(deposito),
-    p_instrucciones_checkin: instrucciones_checkin
-  })
+  try {
+    const reserva = await buscarReservaDelPropietario(req.propietario.id_propietario, id_reserva)
+    if (!reserva) return res.status(404).json({ error: 'Reserva no encontrada' })
 
-  if (error) return res.status(400).json({ error: error.message })
-  res.json(data[0])
+    const { data, error } = await supabase.rpc('fn_aprobar_reserva', {
+      p_id_reserva: reserva.id_reserva,
+      p_deposito: validado.deposito,
+      p_instrucciones_checkin: validado.instrucciones
+    })
+
+    if (error) return res.status(400).json({ error: error.message })
+    res.json(data[0])
+  } catch (e) {
+    res.status(500).json({ error: e.message })
+  }
 })
 
 router.post('/registrar-pago', async (req, res) => {

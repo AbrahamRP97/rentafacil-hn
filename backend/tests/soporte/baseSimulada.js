@@ -5,7 +5,7 @@ import express from 'express'
 
 // Sustituye db.js por una base simulada. Hay que llamarla antes de importar las rutas con
 // import() dinámico: un import estático cargaría la base real antes del mock.
-export function simularBase({ usuarios, from, storage }) {
+export function simularBase({ usuarios, from, storage, rpc }) {
   mock.module('../../src/db.js', {
     defaultExport: {
       auth: {
@@ -15,13 +15,14 @@ export function simularBase({ usuarios, from, storage }) {
         }
       },
       from,
-      storage
+      storage,
+      rpc
     }
   })
 }
 
 // Monta las rutas en un puerto libre mientras corren las pruebas del archivo y devuelve
-// pedir(), que responde { estado, datos }
+// pedir(), que responde { estado, datos }. Un cuerpo FormData se envía como multipart
 export function montarServidor(rutas) {
   let servidor
   let base
@@ -42,13 +43,14 @@ export function montarServidor(rutas) {
   })
 
   return async function pedir(metodo, ruta, { token, cuerpo } = {}) {
+    const multipart = cuerpo instanceof FormData
     const respuesta = await fetch(base + ruta, {
       method: metodo,
       headers: {
-        'Content-Type': 'application/json',
+        ...(multipart ? {} : { 'Content-Type': 'application/json' }),
         ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo)
+      body: multipart || cuerpo === undefined ? cuerpo : JSON.stringify(cuerpo)
     })
     return { estado: respuesta.status, datos: await respuesta.json() }
   }

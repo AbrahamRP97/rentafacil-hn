@@ -38,6 +38,72 @@ export async function buscarContratoDelInquilino(authUserId, idContrato) {
   return duenoContrato && duenoContrato === authUserId ? data : null
 }
 
+// Middleware: deja pasar solo a usuarios con perfil de propietario y guarda req.propietario.
+// Va antes de multer, así nadie más llega a subir un archivo
+export async function soloPropietario(req, res, next) {
+  try {
+    const user = await usuarioDelToken(req)
+    if (!user) return res.status(401).json({ error: 'Inicia sesión como anfitrión' })
+    const { data, error } = await buscarPropietarioPorAuth(user.id, 'id_propietario')
+    if (error) return res.status(500).json({ error: 'No se pudo comprobar tu perfil. Intenta de nuevo.' })
+    if (!data) return res.status(403).json({ error: 'Solo los anfitriones pueden hacer esto' })
+    req.propietario = data
+    next()
+  } catch {
+    res.status(500).json({ error: 'No se pudo comprobar tu perfil. Intenta de nuevo.' })
+  }
+}
+
+const idValido = (valor) => {
+  const id = Number(valor)
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
+// La propiedad solo si es de ese propietario. Ajena o inexistente: null en ambos casos
+export async function buscarPropiedadDelPropietario(idPropietario, idPropiedad) {
+  const id = idValido(idPropiedad)
+  if (!id) return null
+  const { data, error } = await supabase
+    .from('propiedades')
+    .select('id_propiedad, id_propietario, id_ubicacion')
+    .eq('id_propiedad', id)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  return data && data.id_propietario === idPropietario ? data : null
+}
+
+// La reserva solo si es de una propiedad de ese propietario. Ajena o inexistente: null en ambos casos
+export async function buscarReservaDelPropietario(idPropietario, idReserva) {
+  const id = idValido(idReserva)
+  if (!id) return null
+  const { data, error } = await supabase
+    .from('reservas')
+    .select('id_reserva, id_propiedad, fecha_inicio, fecha_fin, estado')
+    .eq('id_reserva', id)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  if (!data) return null
+  return (await buscarPropiedadDelPropietario(idPropietario, data.id_propiedad)) ? data : null
+}
+
+// Las ubicaciones no tienen dueño: se puede usar una si existe y ninguna propiedad de otro
+// propietario la usa (las archivadas cuentan). Para editarla (ligada: true) además debe usarla
+// al menos una propiedad suya
+export async function ubicacionUsablePor(idPropietario, idUbicacion, { ligada = false } = {}) {
+  const id = idValido(idUbicacion)
+  if (!id) return false
+  const { data: ubicacion, error } = await supabase
+    .from('ubicaciones').select('id_ubicacion').eq('id_ubicacion', id).maybeSingle()
+  if (error) throw new Error(error.message)
+  if (!ubicacion) return false
+
+  const { data: usos, error: errorUsos } = await supabase
+    .from('propiedades').select('id_propietario').eq('id_ubicacion', id)
+  if (errorUsos) throw new Error(errorUsos.message)
+  if (usos.some(p => p.id_propietario !== idPropietario)) return false
+  return ligada ? usos.length > 0 : true
+}
+
 export async function soloAdmin(req, res, next) {
   const user = await usuarioDelToken(req)
   if (!user) return res.status(401).json({ error: 'Inicia sesión como administrador' })
