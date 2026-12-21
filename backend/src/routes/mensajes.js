@@ -63,56 +63,115 @@ router.get('/conversaciones/inquilino/:id_inquilino', soloInquilino, (req, res) 
   return listarConversaciones(res, 'id_inquilino', id_inquilino, 'propietario')
 })
 
+// Lo que usa el chat de cada mensaje: el historial y la respuesta al enviar
+const COLUMNAS_CHAT = 'id_mensaje, remitente, contenido, leido, created_at'
+// El aviso de aprobación suma unos 250 caracteres a las instrucciones de check-in, que admiten 2000
+const MAX_CONTENIDO = 4000
+const IDS_INVALIDOS = { error: 'Los datos de la conversación no son válidos' }
+
+// Los ids de la conversación (de la URL o del cuerpo, con los mismos nombres), o null si alguno no es válido
+function idsConversacion({ id_propiedad, id_propietario, id_inquilino }) {
+  const ids = { idPropiedad: idValido(id_propiedad), idPropietario: idValido(id_propietario), idInquilino: idValido(id_inquilino) }
+  return Object.values(ids).every(Boolean) ? ids : null
+}
+
+// Filtra una consulta de mensajes a esa conversación
+const deLaConversacion = (consulta, { idPropiedad, idPropietario, idInquilino }) => consulta
+  .eq('id_propiedad', idPropiedad)
+  .eq('id_propietario', idPropietario)
+  .eq('id_inquilino', idInquilino)
+
+// Ya se escribieron en esta conversación, o el inquilino tiene alguna reserva de la propiedad (cualquier estado)
+async function hayRelacion(ids) {
+  const { count: mensajes, error } = await deLaConversacion(
+    supabase.from('mensajes').select('id_mensaje', { count: 'exact', head: true }), ids
+  )
+  if (error) throw new Error(error.message)
+  if (mensajes > 0) return true
+
+  const { count: reservas, error: errorReservas } = await supabase
+    .from('reservas')
+    .select('id_reserva', { count: 'exact', head: true })
+    .eq('id_propiedad', ids.idPropiedad)
+    .eq('id_inquilino', ids.idInquilino)
+  if (errorReservas) throw new Error(errorReservas.message)
+  return reservas > 0
+}
+
 // Historial de una conversación de la que el usuario es parte. Cada mensaje lleva su id, así que no
 // hace falta consultar la propiedad. Sin mensajes todavía (primer contacto) devuelve []
 router.get('/:id_propiedad/:id_propietario/:id_inquilino', soloConPerfil, async (req, res) => {
-  const idPropiedad = idValido(req.params.id_propiedad)
-  const idPropietario = idValido(req.params.id_propietario)
-  const idInquilino = idValido(req.params.id_inquilino)
-  if (!idPropiedad || !idPropietario || !idInquilino || !papelEnConversacion(req.perfiles, idPropietario, idInquilino)) {
+  const ids = idsConversacion(req.params)
+  if (!ids || !papelEnConversacion(req.perfiles, ids.idPropietario, ids.idInquilino)) {
     return res.status(404).json(NO_ENCONTRADA)
   }
 
-  const { data, error } = await supabase
-    .from('mensajes')
-    .select('id_mensaje, remitente, contenido, leido, created_at')
-    .eq('id_propiedad', idPropiedad)
-    .eq('id_propietario', idPropietario)
-    .eq('id_inquilino', idInquilino)
+  const { data, error } = await deLaConversacion(supabase.from('mensajes').select(COLUMNAS_CHAT), ids)
     .order('created_at', { ascending: true })
 
   if (error) return res.status(500).json({ error: error.message })
   res.json(data)
 })
 
-// Enviar un mensaje nuevo
-router.post('/', async (req, res) => {
-  const { id_propiedad, id_propietario, id_inquilino, remitente, contenido } = req.body
-
-  if (!id_propiedad || !id_propietario || !id_inquilino || !remitente || !contenido) {
+// POST / — el remitente sale del papel del usuario en la conversación; leido y la fecha los fija el
+// servidor. El propietario solo escribe si ya hay relación (D1); el inquilino puede abrir una
+// conversación sobre cualquier propiedad activa, y sobre una archivada solo si ya hay relación (D2)
+router.post('/', soloConPerfil, async (req, res) => {
+  const { id_propiedad, id_propietario, id_inquilino, contenido } = req.body
+  if ([id_propiedad, id_propietario, id_inquilino, contenido].some(valor => valor === undefined || valor === null || valor === '')) {
     return res.status(400).json({ error: 'Faltan campos obligatorios' })
   }
+  const ids = idsConversacion(req.body)
+  if (!ids) return res.status(400).json(IDS_INVALIDOS)
+  if (typeof contenido !== 'string') return res.status(400).json({ error: 'El mensaje debe ser texto' })
+  const texto = contenido.trim()
+  if (!texto) return res.status(400).json({ error: 'El mensaje no puede estar vacío' })
+  if (texto.length > MAX_CONTENIDO) {
+    return res.status(400).json({ error: `El mensaje no puede pasar de ${MAX_CONTENIDO} caracteres` })
+  }
 
-  const { data, error } = await supabase
-    .from('mensajes')
-    .insert([{ id_propiedad, id_propietario, id_inquilino, remitente, contenido, leido: false }])
-    .select()
+  try {
+    const papel = papelEnConversacion(req.perfiles, ids.idPropietario, ids.idInquilino)
+    if (!papel) return res.status(404).json(NO_ENCONTRADA)
 
-  if (error) return res.status(500).json({ error: error.message })
-  res.status(201).json(data[0])
+    const { data: propiedad, error: errorPropiedad } = await supabase
+      .from('propiedades')
+      .select('id_propietario, archivada')
+      .eq('id_propiedad', ids.idPropiedad)
+      .maybeSingle()
+    if (errorPropiedad) throw new Error(errorPropiedad.message)
+    if (propiedad?.id_propietario !== ids.idPropietario) return res.status(404).json(NO_ENCONTRADA)
+
+    const exigeRelacion = papel === 'propietario' || propiedad.archivada
+    if (exigeRelacion && !(await hayRelacion(ids))) return res.status(404).json(NO_ENCONTRADA)
+
+    const { data, error } = await supabase
+      .from('mensajes')
+      .insert([{
+        id_propiedad: ids.idPropiedad,
+        id_propietario: ids.idPropietario,
+        id_inquilino: ids.idInquilino,
+        remitente: papel,
+        contenido: texto,
+        leido: false
+      }])
+      .select(COLUMNAS_CHAT)
+    if (error) return res.status(500).json({ error: error.message })
+    res.status(201).json(data[0])
+  } catch (e) {
+    res.status(500).json({ error: e.message })
+  }
 })
 
-// Marcar como leídos los mensajes enviados por la otra parte
-router.put('/marcar-leido', async (req, res) => {
-  const { id_propiedad, id_propietario, id_inquilino, remitente_a_marcar } = req.body
+// PUT /marcar-leido — marca solo lo que la otra parte envió al usuario en esa conversación
+router.put('/marcar-leido', soloConPerfil, async (req, res) => {
+  const ids = idsConversacion(req.body)
+  if (!ids) return res.status(400).json(IDS_INVALIDOS)
+  const papel = papelEnConversacion(req.perfiles, ids.idPropietario, ids.idInquilino)
+  if (!papel) return res.status(404).json(NO_ENCONTRADA)
 
-  const { error } = await supabase
-    .from('mensajes')
-    .update({ leido: true })
-    .eq('id_propiedad', id_propiedad)
-    .eq('id_propietario', id_propietario)
-    .eq('id_inquilino', id_inquilino)
-    .eq('remitente', remitente_a_marcar)
+  const { error } = await deLaConversacion(supabase.from('mensajes').update({ leido: true }), ids)
+    .eq('remitente', papel === 'inquilino' ? 'propietario' : 'inquilino')
     .eq('leido', false)
 
   if (error) return res.status(500).json({ error: error.message })

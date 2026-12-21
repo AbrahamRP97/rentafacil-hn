@@ -99,7 +99,7 @@ export function simularTablas({ llaves, proyectarColumnas = false }) {
       if (estado.accion === 'insert') {
         const filas = estado.valores.map((fila, i) => ({ [llaves[tabla]]: 900 + i, ...fila }))
         bd.tablas[tabla].push(...filas)
-        return { data: filas, error: null }
+        return { data: filas.map(fila => recortar(fila, estado.columnas)), error: null }
       }
 
       const elegidas = bd.tablas[tabla].filter(fila => condiciones.every(cumple => cumple(fila)))
