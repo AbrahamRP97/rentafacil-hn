@@ -38,25 +38,76 @@ export async function buscarContratoDelInquilino(authUserId, idContrato) {
   return duenoContrato && duenoContrato === authUserId ? data : null
 }
 
-// Middleware: deja pasar solo a usuarios con perfil de propietario y guarda req.propietario.
-// Va antes de multer, así nadie más llega a subir un archivo
-export async function soloPropietario(req, res, next) {
-  try {
-    const user = await usuarioDelToken(req)
-    if (!user) return res.status(401).json({ error: 'Inicia sesión como anfitrión' })
-    const { data, error } = await buscarPropietarioPorAuth(user.id, 'id_propietario')
-    if (error) return res.status(500).json({ error: 'No se pudo comprobar tu perfil. Intenta de nuevo.' })
-    if (!data) return res.status(403).json({ error: 'Solo los anfitriones pueden hacer esto' })
-    req.propietario = data
-    next()
-  } catch {
-    res.status(500).json({ error: 'No se pudo comprobar tu perfil. Intenta de nuevo.' })
+const ERROR_PERFIL = 'No se pudo comprobar tu perfil. Intenta de nuevo.'
+
+async function perfilDe(buscar, authUserId, columna) {
+  const { data, error } = await buscar(authUserId, columna)
+  if (error) throw new Error(error.message)
+  return data
+}
+
+// Crea un middleware que exige sesión y un perfil. cargar(req, authUserId) guarda el perfil en req
+// y devuelve algo falso si no lo hay. Va antes de multer, así nadie más llega a subir un archivo
+function exigirPerfil(sinSesion, sinPerfil, cargar) {
+  return async (req, res, next) => {
+    try {
+      const user = await usuarioDelToken(req)
+      if (!user) return res.status(401).json({ error: sinSesion })
+      if (!(await cargar(req, user.id))) return res.status(403).json({ error: sinPerfil })
+      req.usuario = user
+      next()
+    } catch {
+      res.status(500).json({ error: ERROR_PERFIL })
+    }
   }
 }
+
+export const soloPropietario = exigirPerfil('Inicia sesión como anfitrión', 'Solo los anfitriones pueden hacer esto', async (req, authUserId) => {
+  req.propietario = await perfilDe(buscarPropietarioPorAuth, authUserId, 'id_propietario')
+  return req.propietario
+})
+
+export const soloInquilino = exigirPerfil('Inicia sesión como inquilino', 'Solo los inquilinos pueden hacer esto', async (req, authUserId) => {
+  req.inquilino = await perfilDe(buscarInquilinoPorAuth, authUserId, 'id_inquilino')
+  return req.inquilino
+})
+
+// Para las rutas que usan las dos partes de un contrato: guarda req.perfiles con ambos (uno puede ser null)
+export const soloConPerfil = exigirPerfil('Inicia sesión para continuar', 'Necesitas un perfil de inquilino o de anfitrión', async (req, authUserId) => {
+  const [inquilino, propietario] = await Promise.all([
+    perfilDe(buscarInquilinoPorAuth, authUserId, 'id_inquilino'),
+    perfilDe(buscarPropietarioPorAuth, authUserId, 'id_propietario')
+  ])
+  req.perfiles = { inquilino, propietario }
+  return inquilino || propietario
+})
 
 const idValido = (valor) => {
   const id = Number(valor)
   return Number.isInteger(id) && id > 0 ? id : null
+}
+
+// El contrato y el papel del usuario en él ('inquilino' o 'propietario'), según los perfiles de
+// soloConPerfil. Ajeno o inexistente: null en ambos casos
+export async function buscarContratoDeLasPartes(perfiles, idContrato) {
+  const id = idValido(idContrato)
+  if (!id) return null
+  const { data, error } = await supabase
+    .from('contratos')
+    .select('id_contrato, estado, RESERVAS:reservas(id_inquilino, PROPIEDADES:propiedades(id_propietario))')
+    .eq('id_contrato', id)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+
+  const reserva = data?.RESERVAS
+  if (!reserva) return null
+  if (perfiles.inquilino && reserva.id_inquilino === perfiles.inquilino.id_inquilino) {
+    return { contrato: data, rol: 'inquilino' }
+  }
+  if (perfiles.propietario && reserva.PROPIEDADES?.id_propietario === perfiles.propietario.id_propietario) {
+    return { contrato: data, rol: 'propietario' }
+  }
+  return null
 }
 
 // La propiedad solo si es de ese propietario. Ajena o inexistente: null en ambos casos

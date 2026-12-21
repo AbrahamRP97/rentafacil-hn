@@ -1,6 +1,9 @@
 import { Router } from 'express'
 import supabase from '../db.js'
-import { usuarioDelToken, buscarContratoDelInquilino, soloPropietario, buscarReservaDelPropietario } from '../utils/auth.js'
+import {
+  usuarioDelToken, buscarContratoDelInquilino, soloPropietario, buscarReservaDelPropietario,
+  soloConPerfil, buscarContratoDeLasPartes
+} from '../utils/auth.js'
 import { fechaHonduras } from '../utils/fechas.js'
 
 const router = Router()
@@ -139,19 +142,30 @@ router.post('/resolver-pago-efectivo', async (req, res) => {
   res.json(data[0])
 })
 
-router.post('/cancelar-contrato', async (req, res) => {
+// Lo cancela cualquiera de las dos partes del contrato
+router.post('/cancelar-contrato', soloConPerfil, async (req, res) => {
   const { id_contrato } = req.body
 
   if (!id_contrato) {
     return res.status(400).json({ error: 'id_contrato es obligatorio' })
   }
 
-  const { data, error } = await supabase.rpc('fn_cancelar_contrato', {
-    p_id_contrato: Number(id_contrato)
-  })
+  try {
+    const partes = await buscarContratoDeLasPartes(req.perfiles, id_contrato)
+    if (!partes) return res.status(404).json({ error: 'Contrato no encontrado' })
+    if (partes.contrato.estado === 'cancelado') {
+      return res.status(409).json({ error: 'Este contrato ya está cancelado' })
+    }
 
-  if (error) return res.status(400).json({ error: error.message })
-  res.json(data[0])
+    const { data, error } = await supabase.rpc('fn_cancelar_contrato', {
+      p_id_contrato: partes.contrato.id_contrato
+    })
+
+    if (error) return res.status(400).json({ error: error.message })
+    res.json(data[0])
+  } catch (e) {
+    res.status(500).json({ error: e.message })
+  }
 })
 
 export default router

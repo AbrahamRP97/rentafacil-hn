@@ -295,34 +295,8 @@ describe('inquilinos y propietarios', () => {
   }
 })
 
+// PUT /contratos/:id se prueba en seguridadEscriturasInquilino.test.js
 describe('contratos', () => {
-  const FIRMA = { terminos_aceptados: true, fecha_aceptacion: '2026-12-15T10:00:00.000Z', nombre_firma: 'Ana Paz' }
-  const actualizar = (cuerpo) => pedir('PUT', '/contratos/1', { cuerpo })
-
-  test('PUT guarda los tres datos de la firma e ignora los demás campos', async () => {
-    const { estado } = await actualizar({
-      ...FIRMA, id_contrato: 9, id_reserva: 999, estado: 'cancelado', monto_mensual: 1, campo_nuevo: 'x'
-    })
-    assert.equal(estado, 200)
-    assert.deepEqual(escrituras, [{ tabla: 'contratos', accion: 'update', valores: FIRMA }])
-    assert.deepEqual(tablas.contratos, [{ id_contrato: 1, id_reserva: 100, estado: 'activo', monto_mensual: 5000, ...FIRMA }])
-  })
-
-  for (const [campo, valor] of Object.entries({ ...FIRMA, terminos_aceptados: false })) {
-    test(`PUT guarda solo ${campo} (${valor}) sin tocar los otros dos`, async () => {
-      assert.equal((await actualizar({ [campo]: valor })).estado, 200)
-      assert.deepEqual(escrituras[0].valores, { [campo]: valor })
-      assert.equal(tablas.contratos[0][campo], valor)
-    })
-  }
-
-  for (const cuerpo of [{}, { id_reserva: 999, estado: 'cancelado' }]) {
-    test(`PUT con ${JSON.stringify(cuerpo)} responde 400 y no escribe`, async () => {
-      assert.equal((await actualizar(cuerpo)).estado, 400)
-      assert.equal(escrituras.length, 0)
-    })
-  }
-
   for (const [metodo, ruta, accion, exito] of [['POST', '/contratos', 'insert', 201], ['DELETE', '/contratos/1', 'delete', 200]]) {
     test(`${metodo} ${ruta} es solo para el administrador`, async () => {
       for (const [token, esperado] of [[undefined, 401], ['token-falso', 401], ['token-ana', 403], ['token-dueno', 403]]) {
@@ -353,7 +327,6 @@ describe('reservas', () => {
 // Express 4 entrega {} si no llega cuerpo; Express 5 entregaría undefined
 describe('peticiones sin cuerpo', () => {
   for (const [metodo, ruta, token] of [
-    ['PUT', '/contratos/1'],
     ['POST', '/perfil', 'token-nueva'],
     ['PUT', '/perfil', 'token-ana']
   ]) {
