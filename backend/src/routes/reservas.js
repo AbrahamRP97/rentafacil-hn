@@ -61,6 +61,19 @@ router.post('/', soloInquilino, async (req, res) => {
     })
     if (errorPrecio) return res.status(400).json({ error: errorPrecio.message })
 
+    // Inclusivo, como el calendario de DetallePropiedad.jsx y aprobar-reserva: tocar el mismo día también es cruce
+    const { count: cruces, error: errorCruces } = await supabase
+      .from('reservas')
+      .select('id_reserva', { count: 'exact', head: true })
+      .eq('id_propiedad', idPropiedad)
+      .eq('estado', 'aprobada')
+      .lte('fecha_inicio', fecha_fin)
+      .gte('fecha_fin', fecha_inicio)
+    if (errorCruces) throw new Error(errorCruces.message)
+    if (cruces > 0) {
+      return res.status(409).json({ error: 'Estas fechas se cruzan con una reserva ya aprobada de esta propiedad' })
+    }
+
     const { data, error } = await supabase
       .from('reservas')
       .insert([{
