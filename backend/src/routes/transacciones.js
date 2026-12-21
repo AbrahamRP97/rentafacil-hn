@@ -54,6 +54,20 @@ router.post('/aprobar-reserva', soloPropietario, async (req, res) => {
     const reserva = await buscarReservaDelPropietario(req.propietario.id_propietario, id_reserva)
     if (!reserva) return res.status(404).json({ error: 'Reserva no encontrada' })
 
+    // Inclusivo, como el calendario de DetallePropiedad.jsx: tocar el mismo día también es cruce
+    const { data: cruces, error: errorCruces } = await supabase
+      .from('reservas')
+      .select('id_reserva')
+      .eq('id_propiedad', reserva.id_propiedad)
+      .eq('estado', 'aprobada')
+      .neq('id_reserva', reserva.id_reserva)
+      .lte('fecha_inicio', reserva.fecha_fin)
+      .gte('fecha_fin', reserva.fecha_inicio)
+    if (errorCruces) throw new Error(errorCruces.message)
+    if (cruces.length > 0) {
+      return res.status(409).json({ error: 'Estas fechas se cruzan con una reserva ya aprobada de esta propiedad' })
+    }
+
     const { data, error } = await supabase.rpc('fn_aprobar_reserva', {
       p_id_reserva: reserva.id_reserva,
       p_deposito: validado.deposito,
