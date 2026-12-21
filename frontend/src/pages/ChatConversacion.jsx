@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getMiPerfilComo, getPropietario, getInquilino, getPropiedad,
   getMensajesConversacion, enviarMensaje, marcarMensajesLeidos } from '../services/api'
+import { remitenteDe, mensajeErrorEnvio } from '../utils/mensajes'
 
 const INTERVALO_ACTUALIZACION = 5000 // 5 segundos
 
@@ -17,6 +18,7 @@ function ChatConversacion() {
   const [texto, setTexto] = useState('')
   const [loading, setLoading] = useState(true)
   const [enviando, setEnviando] = useState(false)
+  const [errorEnvio, setErrorEnvio] = useState(null)
 
   const finMensajesRef = useRef(null)
 
@@ -72,20 +74,26 @@ function ChatConversacion() {
         id_propiedad,
         id_propietario: idPropietario,
         id_inquilino: idInquilino,
-        remitente: usuario.rol === 'anfitrion' ? 'propietario' : 'inquilino',
+        remitente: remitenteDe(usuario.rol),
         contenido: texto.trim()
       })
-      setTexto('')
-      const res = await getMensajesConversacion(id_propiedad, idPropietario, idInquilino)
-      setMensajes(res.data)
-    } catch {
-      // si falla, el mensaje simplemente no se agrega; el usuario puede reintentar
-    } finally {
+    } catch (err) {
+      // El texto se conserva para reintentar
+      setErrorEnvio(mensajeErrorEnvio(err))
       setEnviando(false)
+      return
     }
+
+    setTexto('')
+    setErrorEnvio(null)
+    setEnviando(false)
+    // Ya se envió: si esta recarga falla, la consulta de cada 5 s lo traerá
+    getMensajesConversacion(id_propiedad, idPropietario, idInquilino)
+      .then(res => setMensajes(res.data))
+      .catch(() => {})
   }
 
-  const remitentePropio = usuario?.rol === 'anfitrion' ? 'propietario' : 'inquilino'
+  const remitentePropio = remitenteDe(usuario?.rol)
   const nombreOtraParte = otraParte ? `${otraParte.nombre} ${otraParte.apellido}` : 'Cargando...'
 
   if (loading) return <p style={styles.mensajeCarga}>Cargando conversación...</p>
@@ -124,11 +132,15 @@ function ChatConversacion() {
           <div ref={finMensajesRef} />
         </div>
 
+        {/* Fuera del hilo, que tiene su propio scroll: queda siempre visible sobre el campo */}
+        {errorEnvio && <p style={styles.errorEnvio}>{errorEnvio}</p>}
+
         <form onSubmit={handleEnviar} style={styles.formEnvio}>
           <input
             type="text"
             value={texto}
-            onChange={(e) => setTexto(e.target.value)}
+            onChange={(e) => { setTexto(e.target.value); setErrorEnvio(null) }}
+            maxLength={4000}
             placeholder="Escribe un mensaje..."
             style={styles.inputMensaje}
           />
@@ -223,6 +235,14 @@ const styles = {
     fontSize: '0.7rem',
     opacity: 0.7,
     alignSelf: 'flex-end'
+  },
+  errorEnvio: {
+    margin: 0,
+    padding: '0.6rem 1rem',
+    backgroundColor: '#ffe0e0',
+    color: 'var(--rt-rojo)',
+    fontSize: '0.85rem',
+    borderTop: '1px solid #eee'
   },
   formEnvio: {
     display: 'flex',
