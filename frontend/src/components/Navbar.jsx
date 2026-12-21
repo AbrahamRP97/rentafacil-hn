@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getMiPerfilComo, getConversacionesPropietario, getConversacionesInquilino } from '../services/api'
+import { crearContadorNoLeidos } from '../services/noLeidos'
 import LogoRenTuani from './LogoRenTuani'
 
 const INTERVALO_ACTUALIZACION = 15000 // 15 segundos
@@ -9,36 +9,30 @@ const INTERVALO_ACTUALIZACION = 15000 // 15 segundos
 function Navbar() {
   const { usuario, logout } = useAuth()
   const navigate = useNavigate()
-  const [noLeidos, setNoLeidos] = useState(0)
+  // Se guarda de quién es la cuenta: tras cerrar sesión o cambiar de cuenta se muestra 0 sin tocar el estado
+  const [contador, setContador] = useState({ id: null, total: 0 })
+  const noLeidos = usuario && contador.id === usuario.id ? contador.total : 0
 
   useEffect(() => {
-    if (!usuario) {
-      setNoLeidos(0)
-      return
-    }
+    if (!usuario) return
 
     let cancelado = false
+    const actualizar = crearContadorNoLeidos(usuario.rol)
 
-    const actualizarContador = async () => {
+    const vuelta = async () => {
       try {
-        const perfil = await getMiPerfilComo(usuario.rol)
-
-        const cargarConversaciones = usuario.rol === 'anfitrion'
-          ? getConversacionesPropietario(perfil.id_propietario)
-          : getConversacionesInquilino(perfil.id_inquilino)
-
-        const { data: conversaciones } = await cargarConversaciones
-        if (!cancelado) {
-          const total = conversaciones.reduce((suma, c) => suma + c.no_leidos, 0)
-          setNoLeidos(total)
-        }
+        const total = await actualizar()
+        if (cancelado) return
+        // Sin perfil de ese rol no hay nada que contar: se deja de preguntar hasta que cambie el usuario
+        if (total === null) clearInterval(intervalo)
+        setContador({ id: usuario.id, total: total ?? 0 })
       } catch {
-        if (!cancelado) setNoLeidos(0)
+        // 401, 5xx o red: se conserva el contador y se reintenta en la vuelta siguiente
       }
     }
 
-    void actualizarContador()
-    const intervalo = setInterval(actualizarContador, INTERVALO_ACTUALIZACION)
+    const intervalo = setInterval(vuelta, INTERVALO_ACTUALIZACION)
+    void vuelta()
     return () => { cancelado = true; clearInterval(intervalo) }
   }, [usuario])
 
